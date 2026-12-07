@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Geografia;
 
 use App\Http\Controllers\Controller;
+use App\Models\Comuna;
 use App\Contracts\Geografia\ComunaRepositoryInterface;
 use App\Actions\Geografia\Comuna\CreateComunaAction;
 use App\Actions\Geografia\Comuna\UpdateComunaAction;
@@ -350,7 +351,7 @@ class ComunaController extends Controller
                 'success' => true,
                 'message' => 'Comunas eliminados recuperados com sucesso',
                 'data'    => new ComunaCollection(
-                    $this->repository->trashed()->paginate($perPage)
+                    $this->repository->trashedPaginated($perPage)
                 ),
             ]);
 
@@ -423,7 +424,8 @@ class ComunaController extends Controller
         return response()->json([
             'success' => false,
             'message' => $message,
-            'error'   => $th->getMessage(),
+            // A mensagem interna (SQL, caminhos) só sai com APP_DEBUG=true.
+            'error'   => config('app.debug') ? $th->getMessage() : null,
         ], $status);
     }
 }

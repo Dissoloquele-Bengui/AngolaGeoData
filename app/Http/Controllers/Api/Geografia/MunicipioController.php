@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Geografia;
 
 use App\Http\Controllers\Controller;
+use App\Models\Municipio;
 use App\Contracts\Geografia\MunicipioRepositoryInterface;
 use App\Actions\Geografia\Municipio\CreateMunicipioAction;
 use App\Actions\Geografia\Municipio\UpdateMunicipioAction;
@@ -360,7 +361,7 @@ class MunicipioController extends Controller
                 'success' => true,
                 'message' => 'Municípios eliminados recuperados com sucesso',
                 'data'    => new MunicipioCollection(
-                    $this->repository->trashed()->paginate($perPage)
+                    $this->repository->trashedPaginated($perPage)
                 ),
             ]);
 
@@ -433,7 +434,8 @@ class MunicipioController extends Controller
         return response()->json([
             'success' => false,
             'message' => $message,
-            'error'   => $th->getMessage(),
+            // A mensagem interna (SQL, caminhos) só sai com APP_DEBUG=true.
+            'error'   => config('app.debug') ? $th->getMessage() : null,
         ], $status);
     }
 }

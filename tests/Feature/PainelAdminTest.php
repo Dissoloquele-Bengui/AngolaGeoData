@@ -244,4 +244,37 @@ PY);
         $this->assertNull($governadores->first()->vc_imagem, 'a imagem do governador anterior não pode ficar');
         $this->assertSame(1, Governador::withTrashed()->where('it_id_provincia', 11)->count());
     }
+
+    // ── API de gestão: reciclagem ───────────────────────────────────────
+
+    public function test_api_de_gestao_elimina_lista_eliminados_e_restaura(): void
+    {
+        $admin = $this->utilizador('admin');
+        $provincia = Provincia::create(['id' => 11, 'it_codigo' => 11, 'vc_nome' => 'LUANDA']);
+        $municipio = Municipio::create(['it_id_provincia' => 11, 'vc_nome' => 'BELAS']);
+
+        $this->actingAs($admin, 'sanctum')
+            ->deleteJson("/api/v1/geografia/municipio/destroy/{$municipio->id}")->assertOk();
+        $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/v1/geografia/municipio/trashed')
+            ->assertOk()
+            ->assertJsonPath('data.data.0.vc_nome', 'BELAS');
+        $this->actingAs($admin, 'sanctum')
+            ->postJson("/api/v1/geografia/municipio/restore/{$municipio->id}")->assertOk();
+        $this->assertNull($municipio->fresh()->deleted_at);
+
+        // O admin não tem force_delete: eliminar permanentemente é recusado.
+        $this->actingAs($admin, 'sanctum')
+            ->deleteJson("/api/v1/geografia/municipio/purge/{$municipio->id}")->assertForbidden();
+    }
+
+    public function test_api_de_gestao_nao_expoe_a_mensagem_interna_do_erro_em_producao(): void
+    {
+        config(['app.debug' => false]);
+        $sa = $this->utilizador('super-admin');
+
+        $this->actingAs($sa, 'sanctum')
+            ->postJson('/api/v1/geografia/municipio/restore/999')
+            ->assertJsonPath('error', null);
+    }
 }

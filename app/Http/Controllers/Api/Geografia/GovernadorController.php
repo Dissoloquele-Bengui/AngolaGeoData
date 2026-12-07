@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Geografia;
 
 use App\Http\Controllers\Controller;
+use App\Models\Governador;
 use App\Contracts\Geografia\GovernadorRepositoryInterface;
 use App\Actions\Geografia\Governador\CreateGovernadorAction;
 use App\Actions\Geografia\Governador\UpdateGovernadorAction;
@@ -356,7 +357,7 @@ class GovernadorController extends Controller
                 'success' => true,
                 'message' => 'Governadores eliminados recuperados com sucesso',
                 'data'    => new GovernadorCollection(
-                    $this->repository->trashed()->paginate($perPage)
+                    $this->repository->trashedPaginated($perPage)
                 ),
             ]);
 
@@ -429,7 +430,8 @@ class GovernadorController extends Controller
         return response()->json([
             'success' => false,
             'message' => $message,
-            'error'   => $th->getMessage(),
+            // A mensagem interna (SQL, caminhos) só sai com APP_DEBUG=true.
+            'error'   => config('app.debug') ? $th->getMessage() : null,
         ], $status);
     }
 }

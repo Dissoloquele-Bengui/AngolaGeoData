@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Geografia;
 
 use App\Http\Controllers\Controller;
+use App\Models\Provincia;
 use App\Contracts\Geografia\ProvinciaRepositoryInterface;
 use App\Actions\Geografia\Provincia\CreateProvinciaAction;
 use App\Actions\Geografia\Provincia\UpdateProvinciaAction;
@@ -364,7 +365,7 @@ class ProvinciaController extends Controller
                 'success' => true,
                 'message' => 'Províncias eliminados recuperados com sucesso',
                 'data'    => new ProvinciaCollection(
-                    $this->repository->trashed()->paginate($perPage)
+                    $this->repository->trashedPaginated($perPage)
                 ),
             ]);
 
@@ -437,7 +438,8 @@ class ProvinciaController extends Controller
         return response()->json([
             'success' => false,
             'message' => $message,
-            'error'   => $th->getMessage(),
+            // A mensagem interna (SQL, caminhos) só sai com APP_DEBUG=true.
+            'error'   => config('app.debug') ? $th->getMessage() : null,
         ], $status);
     }
 }

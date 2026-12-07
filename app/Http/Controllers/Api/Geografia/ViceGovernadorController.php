@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Geografia;
 
 use App\Http\Controllers\Controller;
+use App\Models\ViceGovernador;
 use App\Contracts\Geografia\ViceGovernadorRepositoryInterface;
 use App\Actions\Geografia\ViceGovernador\CreateViceGovernadorAction;
 use App\Actions\Geografia\ViceGovernador\UpdateViceGovernadorAction;
@@ -358,7 +359,7 @@ class ViceGovernadorController extends Controller
                 'success' => true,
                 'message' => 'Vice-Governadores eliminados recuperados com sucesso',
                 'data'    => new ViceGovernadorCollection(
-                    $this->repository->trashed()->paginate($perPage)
+                    $this->repository->trashedPaginated($perPage)
                 ),
             ]);
 
@@ -431,7 +432,8 @@ class ViceGovernadorController extends Controller
         return response()->json([
             'success' => false,
             'message' => $message,
-            'error'   => $th->getMessage(),
+            // A mensagem interna (SQL, caminhos) só sai com APP_DEBUG=true.
+            'error'   => config('app.debug') ? $th->getMessage() : null,
         ], $status);
     }
 }

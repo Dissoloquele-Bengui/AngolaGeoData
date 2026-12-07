@@ -197,6 +197,11 @@ php artisan db:seed --class=AngolaGeoDataSeeder   # só importa o ficheiro actua
 Variáveis opcionais no `.env`: `SCRAPER_PYTHON` (executável do Python, por exemplo
 de um virtualenv) e `SCRAPER_TIMEOUT` (segundos, por omissão 1800).
 
+O scraper junta a recolha nova com o ficheiro que já existe (`scraper/dados.py`):
+um valor novo só substitui o anterior se não vier vazio, e as listas de comunas e
+distritos são unidas. Assim, se as fontes deixarem de publicar um campo (como
+aconteceu com os administradores municipais), o ficheiro não o perde.
+
 A importação é idempotente: actualiza os registos pelas suas chaves naturais
 (código da província, nome do município dentro da província, etc.) sem os duplicar.
 Um campo que a fonte deixe de publicar (vazio) não apaga o valor que já está na base
@@ -212,6 +217,7 @@ continuam disponíveis para quem quiser usar os dados sem a API.
 
 ```bash
 php artisan test tests/Feature/ApiPublicaTest.php tests/Feature/PainelAdminTest.php
+python3 -m unittest discover -s scraper      # junção dos dados do scraper
 ```
 
 ---
@@ -239,8 +245,11 @@ expresscode/schema.json             Schema usado para gerar a base com o Express
 - **Uso ético**: o scraper acede a sites governamentais. Respeite os termos de uso e
   não o execute com demasiada frequência.
 - **Qualidade dos dados**: os dados são os publicados pelas fontes oficiais. Alguns
-  campos vêm vazios (densidade populacional, algumas capitais e governadores). Nesses
+  campos vêm vazios (como alguns governadores ou a área de algumas províncias). Nesses
   casos a API devolve `null`.
+- **`densidade_populacional`**: é o nome que a fonte usa, mas os valores publicados
+  parecem ser a população total da província (Luanda: `8 816 297`), não habitantes
+  por km². O valor é devolvido tal como vem da fonte.
 
 ## 🤝 Contribuir
 

@@ -246,44 +246,14 @@ for province_id in province_ids:
     except AttributeError as e:
         print(f"Erro ao parsear dados da província ID {province_id}: {e}")
 
-# Gerar o arquivo JSON
-with open(DATA_DIR / "angola_municipios.json", "w", encoding="utf-8") as f:
-    json.dump({"provinces": provinces_data}, f, ensure_ascii=False, indent=4)
+# Gravar os dados, juntando-os com os que já existem: um campo que a fonte
+# deixou de publicar não apaga o valor anterior (ver scraper/dados.py).
+from dados import juntar, ler_json, escrever_json, escrever_php
 
-# Gerar o arquivo PHP
-php_output = []
-for province in provinces_data:
-    municipalities_str = "[\n" + ",\n".join([
-        f"            ['vc_nome' => '{m['vc_nome']}', 'vc_comunas' => {json.dumps(m['vc_comunas'])}, 'it_numero_comunas' => {m['it_numero_comunas']}, 'vc_distritos' => {json.dumps(m['vc_distritos'])}, 'it_numero_distritos' => {m['it_numero_distritos']}, 'vc_data_fundacao' => '{m['vc_data_fundacao']}', 'vc_administrador' => '{m['vc_administrador']}']"
-        for m in province['municipalities']
-    ]) + "\n        ]"
-    vice_governadores_str = "[\n" + ",\n".join([
-        f"            ['vc_nome' => '{vg['vc_nome']}', 'vc_setor' => '{vg['vc_setor']}', 'vc_data_nomeacao' => '{vg['vc_data_nomeacao']}', 'vc_imagem' => '{vg['vc_imagem']}']"
-        for vg in province['vc_vice_governadores']
-    ]) + "\n        ]"
-    governor_str = f"['vc_nome' => '{province['vc_governador']['vc_nome']}', 'vc_data_nomeacao' => '{province['vc_governador']['vc_data_nomeacao']}', 'vc_imagem' => '{province['vc_governador']['vc_imagem']}']"
-    php_output.append(
-        f"    [\n"
-        f"        'it_id_provincia' => {province['it_id_provincia']},\n"
-        f"        'vc_nome' => '{province['vc_nome']}',\n"
-        f"        'vc_governador' => {governor_str},\n"
-        f"        'vc_vice_governadores' => {vice_governadores_str},\n"
-        f"        'vc_capital' => '{province['vc_capital']}',\n"
-        f"        'vc_linguas' => '{province['vc_linguas']}',\n"
-        f"        'vc_densidade_populacional' => '{province['vc_densidade_populacional']}',\n"
-        f"        'vc_data_fundacao_provincia' => '{province['vc_data_fundacao_provincia']}',\n"
-        f"        'vc_extensao' => '{province['vc_extensao']}',\n"
-        f"        'vc_etnias' => '{province['vc_etnias']}',\n"
-        f"        'it_numero_municipios' => {province['it_numero_municipios']},\n"
-        f"        'municipalities' => {municipalities_str}\n"
-        f"    ]"
-    )
-php_content = ",\n".join(php_output)
-
-with open(DATA_DIR / "angola_municipios.php", "w", encoding="utf-8") as f:
-    f.write("<?php\n\n// Este arquivo é gerado automaticamente pelo script de scraping\n$provinces = [\n")
-    f.write(php_content)
-    f.write("\n];\n")
+json_path = DATA_DIR / "angola_municipios.json"
+provinces_data = juntar(ler_json(json_path), provinces_data)
+escrever_json(provinces_data, json_path)
+escrever_php(provinces_data, DATA_DIR / "angola_municipios.php")
 
 print(f"Scraping concluído. Dados salvos em {DATA_DIR}/angola_municipios.json e angola_municipios.php")
 print("Para actualizar a base de dados: php artisan db:seed --class=AngolaGeoDataSeeder")

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Sistema;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Contracts\Sistema\UserRepositoryInterface;
 use App\Actions\Sistema\User\CreateUserAction;
 use App\Actions\Sistema\User\UpdateUserAction;
@@ -360,7 +361,7 @@ class UserController extends Controller
                 'success' => true,
                 'message' => 'Utilizadores eliminados recuperados com sucesso',
                 'data'    => new UserCollection(
-                    $this->repository->trashed()->paginate($perPage)
+                    $this->repository->trashedPaginated($perPage)
                 ),
             ]);
 
@@ -433,7 +434,8 @@ class UserController extends Controller
         return response()->json([
             'success' => false,
             'message' => $message,
-            'error'   => $th->getMessage(),
+            // A mensagem interna (SQL, caminhos) só sai com APP_DEBUG=true.
+            'error'   => config('app.debug') ? $th->getMessage() : null,
         ], $status);
     }
 }

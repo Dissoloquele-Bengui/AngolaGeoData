@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Geografia;
 
 use App\Http\Controllers\Controller;
+use App\Models\Distrito;
 use App\Contracts\Geografia\DistritoRepositoryInterface;
 use App\Actions\Geografia\Distrito\CreateDistritoAction;
 use App\Actions\Geografia\Distrito\UpdateDistritoAction;
@@ -350,7 +351,7 @@ class DistritoController extends Controller
                 'success' => true,
                 'message' => 'Distritos eliminados recuperados com sucesso',
                 'data'    => new DistritoCollection(
-                    $this->repository->trashed()->paginate($perPage)
+                    $this->repository->trashedPaginated($perPage)
                 ),
             ]);
 
@@ -423,7 +424,8 @@ class DistritoController extends Controller
         return response()->json([
             'success' => false,
             'message' => $message,
-            'error'   => $th->getMessage(),
+            // A mensagem interna (SQL, caminhos) só sai com APP_DEBUG=true.
+            'error'   => config('app.debug') ? $th->getMessage() : null,
         ], $status);
     }
 }
