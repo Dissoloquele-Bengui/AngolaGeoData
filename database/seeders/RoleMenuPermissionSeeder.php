@@ -6,127 +6,77 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Semeia as permissões iniciais por role a partir das policies definidas no JSON.
- * Usa upsert — é seguro correr múltiplas vezes (idempotente).
+ * Permissões iniciais por papel. Idempotente (upsert).
  *
- * Mapeamento policy → action:
- *   viewAny / view  → read
- *   create          → create
- *   update          → update
- *   delete          → delete
- *   restore         → restore
- *   forceDelete     → force_delete
- *   [exportable]    → export
- *   [importable]    → import
- *   [versioned]     → publish
- *   [sortable]      → reorder
+ * - super-admin: acesso total sem linhas nesta tabela (bypass no PermissionResolver)
+ *   — é o único que gere Papéis, Acções, Módulos, Grupos de Menu e Menus.
+ * - admin: gere os dados nacionais (Divisão Administrativa), corre o scraper
+ *   e gere utilizadores.
  *
- * Gerado automaticamente — não editar manualmente.
+ * Depois do seed, as permissões editam-se no painel: Sistema → Papéis → editar
+ * (matriz Menu × Acção).
  */
 class RoleMenuPermissionSeeder extends Seeder
 {
+    /** @var array<string, array<string, string[]>> papel → rota do menu → acções */
+    private const PERMISSOES = [
+        'admin' => [
+            'geografia.provincia.index'       => ['read', 'create', 'update', 'delete', 'restore', 'export'],
+            'geografia.municipio.index'       => ['read', 'create', 'update', 'delete', 'restore', 'export'],
+            'geografia.comuna.index'          => ['read', 'create', 'update', 'delete', 'restore'],
+            'geografia.distrito.index'        => ['read', 'create', 'update', 'delete', 'restore'],
+            'geografia.governador.index'      => ['read', 'create', 'update', 'delete', 'restore'],
+            'geografia.vice_governador.index' => ['read', 'create', 'update', 'delete', 'restore'],
+            // read = ver execuções; create = correr o scraper e importar os dados
+            'geografia.scraper.index'         => ['read', 'create'],
+            'sistema.user.index'              => ['read', 'create', 'update', 'delete', 'export'],
+        ],
+    ];
+
     public function run(): void
     {
-        // ── Lookups base ──────────────────────────────────────────────────────
         $roles   = DB::table('roles')->pluck('id', 'vc_name');
         $actions = DB::table('actions')->pluck('id', 'vc_name');
         $menus   = DB::table('menus')->pluck('id', 'vc_route_name');
 
         $rows = [];
-
-        // ── Permissões por entidade ───────────────────────────────────────────
-
-        // Papel
-        // Mapeamento: role → lista de action names
-
-
-
-
-
-
-
-
-
-
-
-
-
-        // Utilizador
-        // Mapeamento: role → lista de action names
-
-
-
-
-
-
-
-
-
-
-
-        if (isset($roles['admin'], $menus['sistema.user.index'])) {
-            if (isset($actions['read'])) {
-                $rows[] = [
-                    'it_id_role'   => $roles['admin'],
-                    'it_id_menu'   => $menus['sistema.user.index'],
-                    'it_id_action' => $actions['read'],
-                    'bl_granted'   => true,
-                    'created_at'   => now(),
-                    'updated_at'   => now(),
-                ];
+        foreach (self::PERMISSOES as $papel => $porMenu) {
+            if (!isset($roles[$papel])) {
+                continue;
             }
-            if (isset($actions['create'])) {
-                $rows[] = [
-                    'it_id_role'   => $roles['admin'],
-                    'it_id_menu'   => $menus['sistema.user.index'],
-                    'it_id_action' => $actions['create'],
-                    'bl_granted'   => true,
-                    'created_at'   => now(),
-                    'updated_at'   => now(),
-                ];
-            }
-            if (isset($actions['update'])) {
-                $rows[] = [
-                    'it_id_role'   => $roles['admin'],
-                    'it_id_menu'   => $menus['sistema.user.index'],
-                    'it_id_action' => $actions['update'],
-                    'bl_granted'   => true,
-                    'created_at'   => now(),
-                    'updated_at'   => now(),
-                ];
-            }
-            if (isset($actions['delete'])) {
-                $rows[] = [
-                    'it_id_role'   => $roles['admin'],
-                    'it_id_menu'   => $menus['sistema.user.index'],
-                    'it_id_action' => $actions['delete'],
-                    'bl_granted'   => true,
-                    'created_at'   => now(),
-                    'updated_at'   => now(),
-                ];
-            }
-            if (isset($actions['export'])) {
-                $rows[] = [
-                    'it_id_role'   => $roles['admin'],
-                    'it_id_menu'   => $menus['sistema.user.index'],
-                    'it_id_action' => $actions['export'],
-                    'bl_granted'   => true,
-                    'created_at'   => now(),
-                    'updated_at'   => now(),
-                ];
+            foreach ($porMenu as $rota => $accoes) {
+                if (!isset($menus[$rota])) {
+                    continue;
+                }
+                foreach ($accoes as $accao) {
+                    if (!isset($actions[$accao])) {
+                        continue;
+                    }
+                    $rows[] = [
+                        'it_id_role'   => $roles[$papel],
+                        'it_id_menu'   => $menus[$rota],
+                        'it_id_action' => $actions[$accao],
+                        'bl_granted'   => true,
+                        'created_at'   => now(),
+                        'updated_at'   => now(),
+                    ];
+                }
             }
         }
 
-
-        // ── Upsert em lotes de 100 ────────────────────────────────────────────
         foreach (array_chunk($rows, 100) as $chunk) {
             DB::table('role_menu_permissions')->upsert(
                 $chunk,
-                ['it_id_role', 'it_id_menu', 'it_id_action'],  // unique keys
-                ['bl_granted', 'updated_at']                     // campos a actualizar
+                ['it_id_role', 'it_id_menu', 'it_id_action'],
+                ['bl_granted', 'updated_at']
             );
         }
 
-        $this->command->info('RoleMenuPermissionSeeder: ' . count($rows) . ' permissões semeadas.');
+        // As permissões ficam em cache por papel — limpa para reflectir o seed.
+        foreach ($roles as $id) {
+            \App\Services\Auth\PermissionResolver::forgetCache((int) $id);
+        }
+
+        $this->command?->info('RoleMenuPermissionSeeder: ' . count($rows) . ' permissões semeadas.');
     }
 }

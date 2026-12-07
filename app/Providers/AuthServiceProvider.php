@@ -15,6 +15,18 @@ class AuthServiceProvider extends ServiceProvider
     protected $policies = [
         \App\Models\Role::class => \App\Policies\RolePolicy::class,
         \App\Models\User::class => \App\Policies\UserPolicy::class,
+        \App\Models\Action::class => \App\Policies\ActionPolicy::class,
+        \App\Models\Module::class => \App\Policies\ModulePolicy::class,
+        \App\Models\MenuGroup::class => \App\Policies\GroupPolicy::class,
+        \App\Models\Menu::class => \App\Policies\MenuPolicy::class,
+        \App\Models\RoleMenuPermission::class => \App\Policies\RoleMenuPermissionPolicy::class,
+        \App\Models\Provincia::class => \App\Policies\ProvinciaPolicy::class,
+        \App\Models\Municipio::class => \App\Policies\MunicipioPolicy::class,
+        \App\Models\Comuna::class => \App\Policies\ComunaPolicy::class,
+        \App\Models\Distrito::class => \App\Policies\DistritoPolicy::class,
+        \App\Models\Governador::class => \App\Policies\GovernadorPolicy::class,
+        \App\Models\ViceGovernador::class => \App\Policies\ViceGovernadorPolicy::class,
+        \App\Models\ScraperRun::class => \App\Policies\ScraperRunPolicy::class,
     ];
 
     /**

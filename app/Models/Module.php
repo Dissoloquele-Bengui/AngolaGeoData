@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Module Model — módulo de topo do menu de navegação.
@@ -19,6 +20,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Module extends Model
 {
+    use SoftDeletes;
+
     protected $table = 'modules';
 
     protected $guarded = [];

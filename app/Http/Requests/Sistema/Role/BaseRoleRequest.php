@@ -26,6 +26,9 @@ abstract class BaseRoleRequest extends FormRequest
             'vc_name' => 'required|string',
             'tx_description' => 'sometimes|nullable|string',
 
+            // ── Matriz de permissões — POST é role_menu_permissions[menu][acção] = 1
+            'role_menu_permissions' => 'sometimes|nullable|array',
+
 
 
         ];
@@ -39,6 +42,7 @@ abstract class BaseRoleRequest extends FormRequest
         return [
             'vc_name' => 'Nome',
             'tx_description' => 'Descrição',
+            'role_menu_permissions' => 'Permissões de Menu',
         ];
     }
 

@@ -5,12 +5,14 @@ namespace App\Actions\Sistema\Role;
 use App\DTO\Sistema\Role\UpdateRoleDTO;
 use App\Models\Role;
 use App\Contracts\Sistema\RoleRepositoryInterface;
+use App\Actions\Sistema\RoleMenuPermission\SyncRoleMenuPermissionAction;
 use Illuminate\Support\Facades\DB;
 
 class UpdateRoleAction
 {
     public function __construct(
         private RoleRepositoryInterface $repository,
+        private SyncRoleMenuPermissionAction $syncRoleMenuPermissionAction,
     ) {}
 
     /**
@@ -45,6 +47,11 @@ class UpdateRoleAction
 
 
 
+
+            // ── Sync da matriz de permissões (pivot_rico) ─────────────────
+            if ($dto->role_menu_permissions !== null) {
+                $this->syncRoleMenuPermissionAction->execute($model->id, $dto->role_menu_permissions);
+            }
 
             return $model->fresh();
         });

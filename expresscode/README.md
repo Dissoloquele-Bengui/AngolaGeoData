@@ -27,7 +27,18 @@ Ao regenerar, preserve estes ficheiros:
 - `app/Http/Controllers/Api/Publico/`, `app/Http/Resources/Publico/`,
   `routes/api/v1/publico.php` e o `require` em `routes/api.php` — API pública
 - o handler de 404 em JSON em `bootstrap/app.php`
-- `tests/Feature/ApiPublicaTest.php` e as variáveis SQLite em `phpunit.xml`
+- `tests/Feature/ApiPublicaTest.php`, `tests/Feature/PainelAdminTest.php` e as variáveis SQLite em `phpunit.xml`
+- RBAC copiado do banco-sol: `app/Http/Controllers/Painel/Sistema/{Action,Module,Group,Menu}Controller.php`
+  e respectivos Actions, DTOs, Requests, DataTables, Queries, Repositories, Policies e vistas;
+  a matriz de permissões no formulário do papel; `app/Services/Auth/PermissionResolver.php`;
+  `app/Observers/RoleMenuPermissionObserver.php`; a migração `add_soft_deletes_to_rbac_tables`
+- Policies das entidades geográficas (`app/Policies/{Provincia,...}Policy.php`) — o schema
+  original não as pedia; a versão actual do `schema.json` já as declara
+- Recolha de dados: `config/scraper.php`, `app/Models/ScraperRun.php`, migração
+  `create_scraper_runs_table`, `app/Services/Scraper/`, `app/Jobs/RunScraperJob.php`,
+  `app/Console/Commands/ScrapeAngolaCommand.php`, `app/Policies/ScraperRunPolicy.php`,
+  `app/Http/Controllers/Painel/Geografia/ScraperController.php`, `resources/views/geografia/scraper/`
+- Menus e permissões: `database/seeders/MenuSeeder.php` e `RoleMenuPermissionSeeder.php`
 
 ## Regenerar
 

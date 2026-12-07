@@ -38,9 +38,39 @@ php artisan serve
 A API fica disponível em `http://localhost:8000/api/v1`.
 
 Para o painel de administração (`http://localhost:8000`) execute também
-`npm install && npm run build`. O utilizador inicial é `superadmin@app.com` com a
-palavra-passe `password` (defina `SUPER_ADMIN_EMAIL` e `SUPER_ADMIN_PASSWORD` no
-`.env` antes do seed em produção).
+`npm install && npm run build`. Os utilizadores iniciais são `superadmin@app.com` e
+`admin@app.com`, ambos com a palavra-passe `password` (defina `SUPER_ADMIN_EMAIL`,
+`SUPER_ADMIN_PASSWORD`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` no `.env` antes do seed em
+produção).
+
+---
+
+## 🖥️ Painel de administração
+
+| Área                          | O que permite                                                        |
+|-------------------------------|----------------------------------------------------------------------|
+| **Divisão Administrativa**    | Gerir províncias, municípios, comunas, distritos, governadores e vice-governadores (criar, editar, eliminar, restaurar, exportar) |
+| **Recolha de dados**          | Correr o scraper Python, acompanhar o output em directo e importar os dados para a base de dados |
+| **Sistema → Papéis**          | Criar papéis e definir as permissões numa matriz Menu × Acção        |
+| **Sistema → Utilizadores**    | Gerir utilizadores e o papel de cada um                              |
+| **Sistema → Acções, Módulos, Grupos de Menu, Menus** | Gerir a estrutura de navegação e as acções usadas nas permissões |
+
+### Permissões (RBAC)
+
+Cada permissão é um par **menu × acção** (`read`, `create`, `update`, `delete`,
+`restore`, `force_delete`, `export`, `reorder`) atribuído a um papel. As policies
+consultam essas permissões através do `PermissionResolver`.
+
+| Papel         | Acesso inicial                                                                 |
+|---------------|--------------------------------------------------------------------------------|
+| `super-admin` | Tudo, incluindo o RBAC (não precisa de permissões na tabela)                   |
+| `admin`       | Dados nacionais, recolha de dados (ver e correr) e utilizadores; sem acesso ao RBAC |
+
+As permissões iniciais estão em `database/seeders/RoleMenuPermissionSeeder.php`;
+depois do seed alteram-se no painel, em **Sistema → Papéis → editar**.
+
+Os módulos de RBAC (Acções, Módulos, Grupos de Menu, Menus, matriz de permissões
+no papel e `PermissionResolver`) vêm do projecto **banco-sol**.
 
 ---
 
@@ -139,14 +169,39 @@ gestão está disponível no painel web.
 
 ## 🔄 Actualizar os dados
 
+Instale as dependências do scraper no servidor:
+
 ```bash
 pip install -r scraper/requirements.txt
-python scraper/app.py                                 # escreve em database/data/
-php artisan db:seed --class=AngolaGeoDataSeeder       # actualiza a base de dados
 ```
 
-O seeder é idempotente: actualiza os registos pelas suas chaves naturais (código da
-província, nome do município dentro da província, etc.) sem os duplicar.
+**Pelo painel:** em **Divisão Administrativa → Recolha de dados**, clique em
+**Correr o scraper**. A execução corre na fila de trabalhos, por isso o servidor
+precisa de ter um worker activo:
+
+```bash
+php artisan queue:work --timeout=2000
+```
+
+A página da execução mostra o output em directo. No fim, os dados são importados
+para a base de dados (se a opção estiver marcada) ou podem ser importados depois
+com um clique.
+
+**Pela linha de comandos:**
+
+```bash
+php artisan angola:scrape --importar     # corre o scraper e importa
+php artisan db:seed --class=AngolaGeoDataSeeder   # só importa o ficheiro actual
+```
+
+Variáveis opcionais no `.env`: `SCRAPER_PYTHON` (executável do Python, por exemplo
+de um virtualenv) e `SCRAPER_TIMEOUT` (segundos, por omissão 1800).
+
+A importação é idempotente: actualiza os registos pelas suas chaves naturais
+(código da província, nome do município dentro da província, etc.) sem os duplicar.
+Um campo que a fonte deixe de publicar (vazio) não apaga o valor que já está na base
+de dados. Cada província tem um governador: quando a fonte publica outro, o registo
+é actualizado. Os vice-governadores que deixam de constar vão para os eliminados.
 
 Os ficheiros `database/data/angola_municipios.json` e `angola_municipios.php`
 continuam disponíveis para quem quiser usar os dados sem a API.
@@ -156,7 +211,7 @@ continuam disponíveis para quem quiser usar os dados sem a API.
 ## 🧪 Testes
 
 ```bash
-php artisan test tests/Feature/ApiPublicaTest.php
+php artisan test tests/Feature/ApiPublicaTest.php tests/Feature/PainelAdminTest.php
 ```
 
 ---
@@ -169,6 +224,10 @@ app/Http/Resources/Publico/         Formato JSON da API pública
 routes/api/v1/publico.php           Rotas públicas
 database/data/                      Dados extraídos (JSON e PHP)
 database/seeders/AngolaGeoDataSeeder.php
+app/Http/Controllers/Painel/Geografia/ScraperController.php   Ecrã "Recolha de dados"
+app/Services/Scraper/ScraperService.php, app/Jobs/RunScraperJob.php
+app/Http/Controllers/Painel/Sistema/   RBAC: papéis, utilizadores, acções, módulos, grupos, menus
+app/Services/Auth/PermissionResolver.php
 scraper/                            Scraper Python das fontes oficiais
 expresscode/schema.json             Schema usado para gerar a base com o Express Code
 ```

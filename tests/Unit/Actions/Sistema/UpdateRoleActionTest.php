@@ -28,8 +28,10 @@ class UpdateRoleActionTest extends TestCase
 
         $this->repositoryMock = Mockery::mock(RoleRepository::class);
 
+        // A matriz de permissões não vem nestes DTOs: a sincronização não é chamada.
         $this->action = new UpdateRoleAction(
             $this->repositoryMock,
+            Mockery::mock(\App\Actions\Sistema\RoleMenuPermission\SyncRoleMenuPermissionAction::class),
         );
     }
 

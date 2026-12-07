@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * MenuGroup Model — grupo de menu dentro de um módulo.
@@ -20,6 +21,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class MenuGroup extends Model
 {
+    use SoftDeletes;
+
     protected $table = 'menu_groups';
 
     protected $guarded = [];

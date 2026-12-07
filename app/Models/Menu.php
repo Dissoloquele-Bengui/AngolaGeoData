@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Menu Model — item de menu (rota index de uma entidade ou página utilitária).
@@ -20,6 +21,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Menu extends Model
 {
+    use SoftDeletes;
+
     protected $table = 'menus';
 
     protected $guarded = [];

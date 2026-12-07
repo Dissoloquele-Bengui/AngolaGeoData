@@ -146,7 +146,36 @@
       "vc_group_menu": "Divisão Administrativa",
       "vc_icon": "bx bx-map-alt",
       "parent_entity": null,
-      "policy": null,
+      "policy": {
+        "viewAny": [
+          "super-admin",
+          "admin"
+        ],
+        "view": [
+          "super-admin",
+          "admin"
+        ],
+        "create": [
+          "super-admin",
+          "admin"
+        ],
+        "update": [
+          "super-admin",
+          "admin"
+        ],
+        "delete": [
+          "super-admin",
+          "admin"
+        ],
+        "restore": [
+          "super-admin",
+          "admin"
+        ],
+        "forceDelete": [
+          "super-admin",
+          "admin"
+        ]
+      },
       "scope": null,
       "color": "primary"
     },
@@ -267,7 +296,36 @@
       "vc_group_menu": "Divisão Administrativa",
       "vc_icon": "bx bx-buildings",
       "parent_entity": null,
-      "policy": null,
+      "policy": {
+        "viewAny": [
+          "super-admin",
+          "admin"
+        ],
+        "view": [
+          "super-admin",
+          "admin"
+        ],
+        "create": [
+          "super-admin",
+          "admin"
+        ],
+        "update": [
+          "super-admin",
+          "admin"
+        ],
+        "delete": [
+          "super-admin",
+          "admin"
+        ],
+        "restore": [
+          "super-admin",
+          "admin"
+        ],
+        "forceDelete": [
+          "super-admin",
+          "admin"
+        ]
+      },
       "scope": null,
       "color": "success"
     },
@@ -329,7 +387,36 @@
       "vc_group_menu": "Divisão Administrativa",
       "vc_icon": "bx bx-home-alt",
       "parent_entity": null,
-      "policy": null,
+      "policy": {
+        "viewAny": [
+          "super-admin",
+          "admin"
+        ],
+        "view": [
+          "super-admin",
+          "admin"
+        ],
+        "create": [
+          "super-admin",
+          "admin"
+        ],
+        "update": [
+          "super-admin",
+          "admin"
+        ],
+        "delete": [
+          "super-admin",
+          "admin"
+        ],
+        "restore": [
+          "super-admin",
+          "admin"
+        ],
+        "forceDelete": [
+          "super-admin",
+          "admin"
+        ]
+      },
       "scope": null,
       "color": "info"
     },
@@ -391,7 +478,36 @@
       "vc_group_menu": "Divisão Administrativa",
       "vc_icon": "bx bx-grid-alt",
       "parent_entity": null,
-      "policy": null,
+      "policy": {
+        "viewAny": [
+          "super-admin",
+          "admin"
+        ],
+        "view": [
+          "super-admin",
+          "admin"
+        ],
+        "create": [
+          "super-admin",
+          "admin"
+        ],
+        "update": [
+          "super-admin",
+          "admin"
+        ],
+        "delete": [
+          "super-admin",
+          "admin"
+        ],
+        "restore": [
+          "super-admin",
+          "admin"
+        ],
+        "forceDelete": [
+          "super-admin",
+          "admin"
+        ]
+      },
       "scope": null,
       "color": "warning"
     },
@@ -473,7 +589,36 @@
       "vc_group_menu": "Divisão Administrativa",
       "vc_icon": "bx bx-user-pin",
       "parent_entity": null,
-      "policy": null,
+      "policy": {
+        "viewAny": [
+          "super-admin",
+          "admin"
+        ],
+        "view": [
+          "super-admin",
+          "admin"
+        ],
+        "create": [
+          "super-admin",
+          "admin"
+        ],
+        "update": [
+          "super-admin",
+          "admin"
+        ],
+        "delete": [
+          "super-admin",
+          "admin"
+        ],
+        "restore": [
+          "super-admin",
+          "admin"
+        ],
+        "forceDelete": [
+          "super-admin",
+          "admin"
+        ]
+      },
       "scope": null,
       "color": "primary"
     },
@@ -564,7 +709,36 @@
       "vc_group_menu": "Divisão Administrativa",
       "vc_icon": "bx bx-user-voice",
       "parent_entity": null,
-      "policy": null,
+      "policy": {
+        "viewAny": [
+          "super-admin",
+          "admin"
+        ],
+        "view": [
+          "super-admin",
+          "admin"
+        ],
+        "create": [
+          "super-admin",
+          "admin"
+        ],
+        "update": [
+          "super-admin",
+          "admin"
+        ],
+        "delete": [
+          "super-admin",
+          "admin"
+        ],
+        "restore": [
+          "super-admin",
+          "admin"
+        ],
+        "forceDelete": [
+          "super-admin",
+          "admin"
+        ]
+      },
       "scope": null,
       "color": "secondary"
     }

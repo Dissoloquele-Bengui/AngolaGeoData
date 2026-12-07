@@ -5,12 +5,14 @@ namespace App\Actions\Sistema\Role;
 use App\DTO\Sistema\Role\CreateRoleDTO;
 use App\Models\Role;
 use App\Contracts\Sistema\RoleRepositoryInterface;
+use App\Actions\Sistema\RoleMenuPermission\SyncRoleMenuPermissionAction;
 use Illuminate\Support\Facades\DB;
 
 class CreateRoleAction
 {
     public function __construct(
         private RoleRepositoryInterface $repository,
+        private SyncRoleMenuPermissionAction $syncRoleMenuPermissionAction,
     ) {}
 
     /**
@@ -42,6 +44,11 @@ class CreateRoleAction
 
 
 
+
+            // ── Sync da matriz de permissões (pivot_rico) ─────────────────
+            if ($dto->role_menu_permissions !== null) {
+                $this->syncRoleMenuPermissionAction->execute($model->id, $dto->role_menu_permissions);
+            }
 
             return $model->fresh();
         });

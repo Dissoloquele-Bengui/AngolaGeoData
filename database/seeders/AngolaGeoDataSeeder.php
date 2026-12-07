@@ -18,7 +18,9 @@ use RuntimeException;
  *
  * É idempotente: pode ser executado várias vezes — os registos são
  * actualizados pelas suas chaves naturais (código da província, nome do
- * município dentro da província, etc.), nunca duplicados.
+ * município dentro da província, etc.), nunca duplicados. Um campo vazio na
+ * fonte não sobrepõe o valor que já existe na base de dados. Governadores e
+ * vice-governadores substituídos vão para os eliminados (soft delete).
  *
  *   php artisan db:seed --class=AngolaGeoDataSeeder
  */
@@ -29,7 +31,7 @@ class AngolaGeoDataSeeder extends Seeder
 
     public function run(): void
     {
-        $caminho = database_path('data/angola_municipios.json');
+        $caminho = config('scraper.data_file', database_path('data/angola_municipios.json'));
         if (!is_file($caminho)) {
             throw new RuntimeException("Ficheiro de dados não encontrado: {$caminho}");
         }
@@ -58,7 +60,7 @@ class AngolaGeoDataSeeder extends Seeder
         // (1–18 e 22–24), para que /provincias/{id} seja estável.
         $provincia = Provincia::withTrashed()->updateOrCreate(
             ['id' => $codigo],
-            [
+            $this->preservar([
                 'it_codigo'                 => $codigo,
                 'vc_nome'                   => $this->texto($p['vc_nome']),
                 'vc_capital'                => $this->texto($p['vc_capital'] ?? null),
@@ -67,40 +69,73 @@ class AngolaGeoDataSeeder extends Seeder
                 'vc_extensao'               => $this->texto($p['vc_extensao'] ?? null),
                 'vc_densidade_populacional' => $this->texto($p['vc_densidade_populacional'] ?? null),
                 'dt_data_fundacao'          => $this->data($p['vc_data_fundacao_provincia'] ?? null),
-                'it_numero_municipios'      => count($p['municipalities'] ?? []) ?: ($p['it_numero_municipios'] ?? null),
                 'deleted_at'                => null,
-            ],
+            ]),
         );
 
-        $gov = $p['vc_governador'] ?? null;
-        if (is_array($gov) && $this->texto($gov['vc_nome'] ?? null)) {
-            Governador::withTrashed()->updateOrCreate(
-                ['it_id_provincia' => $provincia->id, 'vc_nome' => $this->texto($gov['vc_nome'])],
-                [
-                    'dt_data_nomeacao' => $this->data($gov['vc_data_nomeacao'] ?? null),
-                    'vc_imagem'        => $this->texto($gov['vc_imagem'] ?? null),
-                    'deleted_at'       => null,
-                ],
-            );
+        $this->importarGoverno($provincia, $p);
+
+        foreach ($p['municipalities'] ?? [] as $m) {
+            $this->importarMunicipio($provincia, $m);
         }
 
+        $provincia->update(['it_numero_municipios' => $provincia->municipios()->count()]);
+    }
+
+    /**
+     * Governador e vice-governadores da província.
+     *
+     * Cada província tem um governador: o registo é da província e é
+     * substituído quando a fonte publica outro nome (ou corrige a grafia).
+     * Os vice-governadores que deixam de constar na fonte vão para os
+     * eliminados (soft delete) — continuam recuperáveis no painel.
+     * Se a fonte não publicar governo para a província, nada muda.
+     */
+    private function importarGoverno(Provincia $provincia, array $p): void
+    {
+        $gov  = is_array($p['vc_governador'] ?? null) ? $p['vc_governador'] : [];
+        $nome = $this->texto($gov['vc_nome'] ?? null);
+
+        if ($nome) {
+            $actual = Governador::withTrashed()->where('it_id_provincia', $provincia->id)->orderBy('id')->first();
+            $valores = [
+                'vc_nome'          => $nome,
+                'dt_data_nomeacao' => $this->data($gov['vc_data_nomeacao'] ?? null),
+                'vc_imagem'        => $this->texto($gov['vc_imagem'] ?? null),
+                'deleted_at'       => null,
+            ];
+            // Mesma pessoa: um campo vazio na fonte não apaga o que existe.
+            // Pessoa diferente: os dados da anterior não podem ficar.
+            if ($actual && mb_strtolower($actual->vc_nome) === mb_strtolower($nome)) {
+                $valores = $this->preservar($valores);
+            }
+
+            $governador = $actual
+                ? tap($actual)->update($valores)
+                : Governador::create(['it_id_provincia' => $provincia->id] + $valores);
+
+            Governador::where('it_id_provincia', $provincia->id)->whereKeyNot($governador->id)->delete();
+        }
+
+        $mantidos = [];
         foreach ($p['vc_vice_governadores'] ?? [] as $vice) {
-            if (!$this->texto($vice['vc_nome'] ?? null)) {
+            $nomeVice = $this->texto($vice['vc_nome'] ?? null);
+            if (!$nomeVice) {
                 continue;
             }
-            ViceGovernador::withTrashed()->updateOrCreate(
-                ['it_id_provincia' => $provincia->id, 'vc_nome' => $this->texto($vice['vc_nome'])],
-                [
+            $mantidos[] = ViceGovernador::withTrashed()->updateOrCreate(
+                ['it_id_provincia' => $provincia->id, 'vc_nome' => $nomeVice],
+                $this->preservar([
                     'vc_setor'         => $this->texto($vice['vc_setor'] ?? null),
                     'dt_data_nomeacao' => $this->data($vice['vc_data_nomeacao'] ?? null),
                     'vc_imagem'        => $this->texto($vice['vc_imagem'] ?? null),
                     'deleted_at'       => null,
-                ],
-            );
+                ]),
+            )->id;
         }
 
-        foreach ($p['municipalities'] ?? [] as $m) {
-            $this->importarMunicipio($provincia, $m);
+        if ($mantidos) {
+            ViceGovernador::where('it_id_provincia', $provincia->id)->whereKeyNot($mantidos)->delete();
         }
     }
 
@@ -111,13 +146,11 @@ class AngolaGeoDataSeeder extends Seeder
 
         $municipio = Municipio::withTrashed()->updateOrCreate(
             ['it_id_provincia' => $provincia->id, 'vc_nome' => $this->texto($m['vc_nome'])],
-            [
+            $this->preservar([
                 'vc_administrador'    => $this->texto($m['vc_administrador'] ?? null),
                 'dt_data_fundacao'    => $this->data($m['vc_data_fundacao'] ?? null),
-                'it_numero_comunas'   => count($comunas),
-                'it_numero_distritos' => count($distritos),
                 'deleted_at'          => null,
-            ],
+            ]),
         );
 
         foreach ($comunas as $nome) {
@@ -133,12 +166,31 @@ class AngolaGeoDataSeeder extends Seeder
                 ['deleted_at' => null],
             );
         }
+
+        $municipio->update([
+            'it_numero_comunas'   => $municipio->comunas()->count(),
+            'it_numero_distritos' => $municipio->distritos()->count(),
+        ]);
+    }
+
+    /**
+     * Retira os campos sem valor (null): quando a fonte deixa de publicar um
+     * dado (ex.: o administrador municipal), o valor que já está na base de
+     * dados mantém-se em vez de ser apagado. deleted_at fica sempre (restaura).
+     */
+    private function preservar(array $valores): array
+    {
+        return array_filter($valores, fn ($v, $k) => $v !== null || $k === 'deleted_at', ARRAY_FILTER_USE_BOTH);
     }
 
     private function texto(?string $valor): ?string
     {
         $valor = trim((string) $valor);
-        return in_array(mb_strtolower($valor), self::VAZIOS, true) ? null : $valor;
+        if (in_array(mb_strtolower($valor), self::VAZIOS, true)) {
+            return null;
+        }
+        // "00 km²", "0 km²" — a fonte usa zeros quando não tem a área.
+        return preg_match('/^0+\s*km²$/u', $valor) ? null : $valor;
     }
 
     /** @return string[] nomes únicos, sem vazios */

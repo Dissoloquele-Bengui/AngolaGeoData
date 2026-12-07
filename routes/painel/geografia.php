@@ -197,4 +197,12 @@ Route::prefix('geografia')
 
 
     });
+    // ── Recolha de dados (scraper Python) ──────────────────────────────────
+    Route::prefix('scraper')->group(function () {
+        Route::get('index',        ['as' => 'geografia.scraper.index',    'uses' => 'ScraperController@index']);
+        Route::post('store',       ['as' => 'geografia.scraper.store',    'uses' => 'ScraperController@store']);
+        Route::post('importar',    ['as' => 'geografia.scraper.importar', 'uses' => 'ScraperController@importar']);
+        Route::get('show/{id}',    ['as' => 'geografia.scraper.show',     'uses' => 'ScraperController@show'])->whereNumber('id');
+        Route::get('status/{id}',  ['as' => 'geografia.scraper.status',   'uses' => 'ScraperController@status'])->whereNumber('id');
+    });
 });

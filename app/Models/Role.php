@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\User;
+use App\Models\RoleMenuPermission;
 
 /**
  * Papel Model
@@ -27,6 +28,17 @@ class Role extends Model{
     // ────────────────────────────────────────────────────────────
     // RELACIONAMENTOS
     // ────────────────────────────────────────────────────────────
+
+    /** Permissões (menu × acção) atribuídas a este papel. */
+    public function permissions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(RoleMenuPermission::class, 'it_id_role');
+    }
+
+    public function role_menu_permissions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->permissions();
+    }
 
     public function users(): \Illuminate\Database\Eloquent\Relations\HasMany
     {

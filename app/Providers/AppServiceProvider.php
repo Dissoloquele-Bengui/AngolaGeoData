@@ -55,6 +55,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Limpa a cache de permissões do papel sempre que uma permissão muda.
+        \App\Models\RoleMenuPermission::observe(\App\Observers\RoleMenuPermissionObserver::class);
+
         // ── Observers Auditable ───────────────────────────────────────────────
         // Cada entidade auditable tem a sua tabela {table}_histories dedicada.
         \App\Models\User::observe(

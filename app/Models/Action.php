@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Action Model — acção possível do RBAC (create, read, update, ...).
@@ -15,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Action extends Model
 {
+    use SoftDeletes;
+
     protected $table = 'actions';
 
     protected $guarded = [];
