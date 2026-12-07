@@ -1,0 +1,595 @@
+{
+  "project_name": "Angola Geo Data",
+  "has_teams": false,
+  "roles": [],
+  "entities": [
+    {
+      "name": "Provincia",
+      "table_name": "provincias",
+      "display_name_singular": "Província",
+      "display_name_plural": "Províncias",
+      "genero": "F",
+      "route_group": "geografia",
+      "route_subgroup": "provincia",
+      "nome_registro": "vc_nome",
+      "crud_type": "full",
+      "capabilities": [
+        "exportable"
+      ],
+      "api": true,
+      "targets": [
+        "web",
+        "api"
+      ],
+      "attributes": [
+        {
+          "name": "it_codigo",
+          "type": "integer",
+          "display_label": "Código",
+          "options": null,
+          "validation": {
+            "required": true,
+            "message": "O campo Código é obrigatório"
+          },
+          "rules": "required|integer"
+        },
+        {
+          "name": "vc_nome",
+          "type": "string",
+          "display_label": "Nome",
+          "options": null,
+          "validation": {
+            "required": true,
+            "message": "O campo Nome é obrigatório"
+          },
+          "rules": "required|max:255"
+        },
+        {
+          "name": "vc_capital",
+          "type": "string",
+          "display_label": "Capital",
+          "options": null,
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "vc_linguas",
+          "type": "string",
+          "display_label": "Línguas",
+          "options": null,
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "vc_etnias",
+          "type": "string",
+          "display_label": "Etnias",
+          "options": null,
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "vc_extensao",
+          "type": "string",
+          "display_label": "Extensão territorial",
+          "options": null,
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "vc_densidade_populacional",
+          "type": "string",
+          "display_label": "Densidade populacional",
+          "options": null,
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "dt_data_fundacao",
+          "type": "date",
+          "display_label": "Data de fundação",
+          "options": null,
+          "validation": {
+            "required": false
+          },
+          "rules": "nullable|date"
+        },
+        {
+          "name": "it_numero_municipios",
+          "type": "integer",
+          "display_label": "Número de municípios",
+          "options": null,
+          "validation": {
+            "required": false
+          },
+          "rules": "nullable|integer"
+        }
+      ],
+      "relationships": [
+        {
+          "entity_name": "Municipio",
+          "type": "hasMany",
+          "foreign_key": "it_id_provincia",
+          "related_key": null,
+          "pivot_entity": null,
+          "name": "municipios",
+          "target": "Municipio"
+        },
+        {
+          "entity_name": "Governador",
+          "type": "hasMany",
+          "foreign_key": "it_id_provincia",
+          "related_key": null,
+          "pivot_entity": null,
+          "name": "governadores",
+          "target": "Governador"
+        },
+        {
+          "entity_name": "ViceGovernador",
+          "type": "hasMany",
+          "foreign_key": "it_id_provincia",
+          "related_key": null,
+          "pivot_entity": null,
+          "name": "vice_governadores",
+          "target": "ViceGovernador"
+        }
+      ],
+      "prepositions": {
+        "singular": "a",
+        "plural": "as"
+      },
+      "vc_group_menu": "Divisão Administrativa",
+      "vc_icon": "bx bx-map-alt",
+      "parent_entity": null,
+      "policy": null,
+      "scope": null,
+      "color": "primary"
+    },
+    {
+      "name": "Municipio",
+      "table_name": "municipios",
+      "display_name_singular": "Município",
+      "display_name_plural": "Municípios",
+      "genero": "M",
+      "route_group": "geografia",
+      "route_subgroup": "municipio",
+      "nome_registro": "vc_nome",
+      "crud_type": "full",
+      "capabilities": [
+        "exportable"
+      ],
+      "api": true,
+      "targets": [
+        "web",
+        "api"
+      ],
+      "attributes": [
+        {
+          "name": "it_id_provincia",
+          "type": "foreignId",
+          "display_label": "Província",
+          "options": null,
+          "validation": {
+            "required": true,
+            "message": "O campo Província é obrigatório"
+          },
+          "rules": "required|exists:provincias,id"
+        },
+        {
+          "name": "vc_nome",
+          "type": "string",
+          "display_label": "Nome",
+          "options": null,
+          "validation": {
+            "required": true,
+            "message": "O campo Nome é obrigatório"
+          },
+          "rules": "required|max:255"
+        },
+        {
+          "name": "vc_administrador",
+          "type": "string",
+          "display_label": "Administrador",
+          "options": null,
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "dt_data_fundacao",
+          "type": "date",
+          "display_label": "Data de fundação",
+          "options": null,
+          "validation": {
+            "required": false
+          },
+          "rules": "nullable|date"
+        },
+        {
+          "name": "it_numero_comunas",
+          "type": "integer",
+          "display_label": "Número de comunas",
+          "options": null,
+          "validation": {
+            "required": false
+          },
+          "rules": "nullable|integer"
+        },
+        {
+          "name": "it_numero_distritos",
+          "type": "integer",
+          "display_label": "Número de distritos",
+          "options": null,
+          "validation": {
+            "required": false
+          },
+          "rules": "nullable|integer"
+        }
+      ],
+      "relationships": [
+        {
+          "entity_name": "Provincia",
+          "type": "belongsTo",
+          "foreign_key": "it_id_provincia",
+          "related_key": null,
+          "pivot_entity": null,
+          "name": "provincia",
+          "target": "Provincia"
+        },
+        {
+          "entity_name": "Comuna",
+          "type": "hasMany",
+          "foreign_key": "it_id_municipio",
+          "related_key": null,
+          "pivot_entity": null,
+          "name": "comunas",
+          "target": "Comuna"
+        },
+        {
+          "entity_name": "Distrito",
+          "type": "hasMany",
+          "foreign_key": "it_id_municipio",
+          "related_key": null,
+          "pivot_entity": null,
+          "name": "distritos",
+          "target": "Distrito"
+        }
+      ],
+      "prepositions": {
+        "singular": "o",
+        "plural": "os"
+      },
+      "vc_group_menu": "Divisão Administrativa",
+      "vc_icon": "bx bx-buildings",
+      "parent_entity": null,
+      "policy": null,
+      "scope": null,
+      "color": "success"
+    },
+    {
+      "name": "Comuna",
+      "table_name": "comunas",
+      "display_name_singular": "Comuna",
+      "display_name_plural": "Comunas",
+      "genero": "F",
+      "route_group": "geografia",
+      "route_subgroup": "comuna",
+      "nome_registro": "vc_nome",
+      "crud_type": "full",
+      "capabilities": [],
+      "api": true,
+      "targets": [
+        "web",
+        "api"
+      ],
+      "attributes": [
+        {
+          "name": "it_id_municipio",
+          "type": "foreignId",
+          "display_label": "Município",
+          "options": null,
+          "validation": {
+            "required": true,
+            "message": "O campo Município é obrigatório"
+          },
+          "rules": "required|exists:municipios,id"
+        },
+        {
+          "name": "vc_nome",
+          "type": "string",
+          "display_label": "Nome",
+          "options": null,
+          "validation": {
+            "required": true,
+            "message": "O campo Nome é obrigatório"
+          },
+          "rules": "required|max:255"
+        }
+      ],
+      "relationships": [
+        {
+          "entity_name": "Municipio",
+          "type": "belongsTo",
+          "foreign_key": "it_id_municipio",
+          "related_key": null,
+          "pivot_entity": null,
+          "name": "municipio",
+          "target": "Municipio"
+        }
+      ],
+      "prepositions": {
+        "singular": "a",
+        "plural": "as"
+      },
+      "vc_group_menu": "Divisão Administrativa",
+      "vc_icon": "bx bx-home-alt",
+      "parent_entity": null,
+      "policy": null,
+      "scope": null,
+      "color": "info"
+    },
+    {
+      "name": "Distrito",
+      "table_name": "distritos",
+      "display_name_singular": "Distrito",
+      "display_name_plural": "Distritos",
+      "genero": "M",
+      "route_group": "geografia",
+      "route_subgroup": "distrito",
+      "nome_registro": "vc_nome",
+      "crud_type": "full",
+      "capabilities": [],
+      "api": true,
+      "targets": [
+        "web",
+        "api"
+      ],
+      "attributes": [
+        {
+          "name": "it_id_municipio",
+          "type": "foreignId",
+          "display_label": "Município",
+          "options": null,
+          "validation": {
+            "required": true,
+            "message": "O campo Município é obrigatório"
+          },
+          "rules": "required|exists:municipios,id"
+        },
+        {
+          "name": "vc_nome",
+          "type": "string",
+          "display_label": "Nome",
+          "options": null,
+          "validation": {
+            "required": true,
+            "message": "O campo Nome é obrigatório"
+          },
+          "rules": "required|max:255"
+        }
+      ],
+      "relationships": [
+        {
+          "entity_name": "Municipio",
+          "type": "belongsTo",
+          "foreign_key": "it_id_municipio",
+          "related_key": null,
+          "pivot_entity": null,
+          "name": "municipio",
+          "target": "Municipio"
+        }
+      ],
+      "prepositions": {
+        "singular": "o",
+        "plural": "os"
+      },
+      "vc_group_menu": "Divisão Administrativa",
+      "vc_icon": "bx bx-grid-alt",
+      "parent_entity": null,
+      "policy": null,
+      "scope": null,
+      "color": "warning"
+    },
+    {
+      "name": "Governador",
+      "table_name": "governadores",
+      "display_name_singular": "Governador",
+      "display_name_plural": "Governadores",
+      "genero": "M",
+      "route_group": "geografia",
+      "route_subgroup": "governador",
+      "nome_registro": "vc_nome",
+      "crud_type": "full",
+      "capabilities": [],
+      "api": true,
+      "targets": [
+        "web",
+        "api"
+      ],
+      "attributes": [
+        {
+          "name": "it_id_provincia",
+          "type": "foreignId",
+          "display_label": "Província",
+          "options": null,
+          "validation": {
+            "required": true,
+            "message": "O campo Província é obrigatório"
+          },
+          "rules": "required|exists:provincias,id"
+        },
+        {
+          "name": "vc_nome",
+          "type": "string",
+          "display_label": "Nome",
+          "options": null,
+          "validation": {
+            "required": true,
+            "message": "O campo Nome é obrigatório"
+          },
+          "rules": "required|max:255"
+        },
+        {
+          "name": "dt_data_nomeacao",
+          "type": "date",
+          "display_label": "Data de nomeação",
+          "options": null,
+          "validation": {
+            "required": false
+          },
+          "rules": "nullable|date"
+        },
+        {
+          "name": "vc_imagem",
+          "type": "string",
+          "display_label": "Imagem (URL)",
+          "options": null,
+          "validation": {
+            "required": false
+          },
+          "rules": "nullable|max:500"
+        }
+      ],
+      "relationships": [
+        {
+          "entity_name": "Provincia",
+          "type": "belongsTo",
+          "foreign_key": "it_id_provincia",
+          "related_key": null,
+          "pivot_entity": null,
+          "name": "provincia",
+          "target": "Provincia"
+        }
+      ],
+      "prepositions": {
+        "singular": "o",
+        "plural": "os"
+      },
+      "vc_group_menu": "Divisão Administrativa",
+      "vc_icon": "bx bx-user-pin",
+      "parent_entity": null,
+      "policy": null,
+      "scope": null,
+      "color": "primary"
+    },
+    {
+      "name": "ViceGovernador",
+      "table_name": "vice_governadores",
+      "display_name_singular": "Vice-Governador",
+      "display_name_plural": "Vice-Governadores",
+      "genero": "M",
+      "route_group": "geografia",
+      "route_subgroup": "vice_governador",
+      "nome_registro": "vc_nome",
+      "crud_type": "full",
+      "capabilities": [],
+      "api": true,
+      "targets": [
+        "web",
+        "api"
+      ],
+      "attributes": [
+        {
+          "name": "it_id_provincia",
+          "type": "foreignId",
+          "display_label": "Província",
+          "options": null,
+          "validation": {
+            "required": true,
+            "message": "O campo Província é obrigatório"
+          },
+          "rules": "required|exists:provincias,id"
+        },
+        {
+          "name": "vc_nome",
+          "type": "string",
+          "display_label": "Nome",
+          "options": null,
+          "validation": {
+            "required": true,
+            "message": "O campo Nome é obrigatório"
+          },
+          "rules": "required|max:255"
+        },
+        {
+          "name": "vc_setor",
+          "type": "string",
+          "display_label": "Sector",
+          "options": null,
+          "validation": {
+            "required": false
+          }
+        },
+        {
+          "name": "dt_data_nomeacao",
+          "type": "date",
+          "display_label": "Data de nomeação",
+          "options": null,
+          "validation": {
+            "required": false
+          },
+          "rules": "nullable|date"
+        },
+        {
+          "name": "vc_imagem",
+          "type": "string",
+          "display_label": "Imagem (URL)",
+          "options": null,
+          "validation": {
+            "required": false
+          },
+          "rules": "nullable|max:500"
+        }
+      ],
+      "relationships": [
+        {
+          "entity_name": "Provincia",
+          "type": "belongsTo",
+          "foreign_key": "it_id_provincia",
+          "related_key": null,
+          "pivot_entity": null,
+          "name": "provincia",
+          "target": "Provincia"
+        }
+      ],
+      "prepositions": {
+        "singular": "o",
+        "plural": "os"
+      },
+      "vc_group_menu": "Divisão Administrativa",
+      "vc_icon": "bx bx-user-voice",
+      "parent_entity": null,
+      "policy": null,
+      "scope": null,
+      "color": "secondary"
+    }
+  ],
+  "relationships": [],
+  "modules": [
+    {
+      "name": "Divisão Político-Administrativa",
+      "description": "Províncias, municípios, comunas, distritos e titulares dos governos provinciais de Angola.",
+      "entities": [
+        "Provincia",
+        "Municipio",
+        "Comuna",
+        "Distrito",
+        "Governador",
+        "ViceGovernador"
+      ],
+      "use_cases": []
+    }
+  ],
+  "reports": [],
+  "charts": [],
+  "dashboards": [],
+  "services": [],
+  "custom_controllers": [],
+  "frontends": {},
+  "api_enabled": true
+}
