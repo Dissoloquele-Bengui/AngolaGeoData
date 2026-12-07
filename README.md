@@ -1,184 +1,265 @@
-# 🇦🇴 AngolaGeoData
+# 🇦🇴 AngolaGeoData — API REST
 
-Bem-vindo ao **AngolaGeoData**, um repositório dedicado a fornecer **dados geográficos e político-administrativos atualizados de Angola**.
+API REST em **Laravel 11** com a divisão político-administrativa de Angola:
+**províncias, municípios, comunas, distritos, governadores e vice-governadores**.
 
-Este projeto foi criado para resolver a dificuldade enfrentada por desenvolvedores em acessar informações confiáveis sobre a divisão administrativa do país, incluindo:
+Os dados vêm de fontes oficiais (`governo.gov.ao`, `iapi.gov.ao`). São recolhidos
+pelo scraper em Python ([`scraper/`](scraper)) e carregados na base de dados por um
+seeder. A base Laravel foi gerada com o **Express Code**
+(ver [`expresscode/`](expresscode)).
 
-- Províncias
-- Municípios
-- Governadores
-- Vice-Governadores
-- Capitais
-- Línguas
-- Etnias
-- E outras informações relevantes
+| Dado                 | Total |
+|----------------------|------:|
+| Províncias           | 21    |
+| Municípios           | 326   |
+| Comunas              | 378   |
+| Governadores         | 17    |
+| Vice-Governadores    | 33    |
 
-Os dados são extraídos de sites governamentais oficiais e disponibilizados em **formatos acessíveis (JSON e PHP)** para facilitar a integração em aplicações e sistemas.
-
----
-
-## 🎯 Motivação
-
-Desenvolver aplicações que dependem de dados geográficos de Angola pode ser desafiador devido à falta de fontes centralizadas e acessíveis. Muitas vezes, desenvolvedores precisam recorrer a métodos manuais ou dados desatualizados.
-
-O **AngolaGeoData** resolve esse problema ao oferecer:
-
-- ✅ Dados estruturados e atualizados sobre a nova divisão político-administrativa de Angola
-- 🐍 Um script Python de web scraping para coletar informações diretamente de fontes oficiais (ex: `governo.gov.ao`, `iapi.gov.ao`)
-- 📁 Arquivos de saída em formatos amplamente utilizados: `angola_municipios.json` e `angola_municipios.php`
-
-O meu objetivo é **capacitar a comunidade de desenvolvedores angolanos e internacionais** a criar soluções mais robustas e precisas, economizando tempo e esforço.
+> A fonte actual não publica distritos, por isso a tabela `distritos` está vazia.
+> Os endpoints já existem e passam a devolver dados assim que o scraper os recolher.
 
 ---
 
-## ⚙️ Funcionalidades
+## 🚀 Instalação
 
-### 📊 Dados Extraídos:
-
-- **Províncias**:
-  - Nome, ID, capital
-  - Línguas, densidade populacional, data de fundação, extensão territorial, etnias
-  - Número de municípios
-
-- **Governadores**:
-  - Nome, data de nomeação, imagem
-
-- **Vice-Governadores**:
-  - Nome, setor, data de nomeação, imagem
-
-- **Municípios**:
-  - Nome, comunas, distritos, data de fundação, administrador
-
-### 🗃️ Formatos de Saída:
-
-- `angola_municipios.json`: Dados estruturados em JSON para uso em qualquer linguagem
-- `angola_municipios.php`: Array PHP para integração com Laravel, WordPress ou outros frameworks PHP
-
-### 🧠 Script de Scraping:
-
-- Um script Python que extrai dados de sites governamentais
-- Pode ser executado periodicamente para manter os dados atualizados
-
----
-
-## 🚀 Como Usar
-
-### 📌 Pré-requisitos
-
-- Python 3.11 ou superior
-- Bibliotecas Python:
-  
-```bash
-pip install requests beautifulsoup4
-````
-
----
-
-### 📥 Instalação
+Requisitos: PHP 8.2+ (extensões `pdo_sqlite` ou `pdo_mysql`, `mbstring`, `gd`, `zip`,
+`intl`), Composer 2. Node.js só é necessário para o painel web.
 
 ```bash
-# Clone o repositório
-git clone https://github.com/seu-usuario/AngolaGeoData.git
-cd AngolaGeoData
-
-# Instale as dependências
-pip install -r requirements.txt
-
-# Execute o script de scraping
-python app.py
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite        # SQLite por omissão; para MySQL edite o .env
+php artisan migrate --seed            # cria as tabelas e carrega os dados de Angola
+php artisan serve
 ```
 
+A API fica disponível em `http://localhost:8000/api/v1`.
+
+Para o painel de administração (`http://localhost:8000`) execute também
+`npm install && npm run build`. Os utilizadores iniciais são `superadmin@app.com` e
+`admin@app.com`, ambos com a palavra-passe `password` (defina `SUPER_ADMIN_EMAIL`,
+`SUPER_ADMIN_PASSWORD`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` no `.env` antes do seed em
+produção).
+
 ---
 
-### 📤 Saídas
+## 🖥️ Painel de administração
 
-* `angola_municipios.json`: Contém os dados completos de todas as províncias em formato JSON
-* `angola_municipios.php`: Contém os dados em array PHP, pronto para uso
+| Área                          | O que permite                                                        |
+|-------------------------------|----------------------------------------------------------------------|
+| **Divisão Administrativa**    | Gerir províncias, municípios, comunas, distritos, governadores e vice-governadores (criar, editar, eliminar, restaurar, exportar) |
+| **Recolha de dados**          | Correr o scraper Python, acompanhar o output em directo e importar os dados para a base de dados |
+| **Sistema → Papéis**          | Criar papéis e definir as permissões numa matriz Menu × Acção        |
+| **Sistema → Utilizadores**    | Gerir utilizadores e o papel de cada um                              |
+| **Sistema → Acções, Módulos, Grupos de Menu, Menus** | Gerir a estrutura de navegação e as acções usadas nas permissões |
+
+### Permissões (RBAC)
+
+Cada permissão é um par **menu × acção** (`read`, `create`, `update`, `delete`,
+`restore`, `force_delete`, `export`, `reorder`) atribuído a um papel. As policies
+consultam essas permissões através do `PermissionResolver`.
+
+| Papel         | Acesso inicial                                                                 |
+|---------------|--------------------------------------------------------------------------------|
+| `super-admin` | Tudo, incluindo o RBAC (não precisa de permissões na tabela)                   |
+| `admin`       | Dados nacionais, recolha de dados (ver e correr) e utilizadores; sem acesso ao RBAC |
+
+As permissões iniciais estão em `database/seeders/RoleMenuPermissionSeeder.php`;
+depois do seed alteram-se no painel, em **Sistema → Papéis → editar**.
+
+Os módulos de RBAC (Acções, Módulos, Grupos de Menu, Menus, matriz de permissões
+no papel e `PermissionResolver`) vêm do projecto **banco-sol**.
 
 ---
 
-## 🧾 Exemplo de Dados
+## 📡 API pública (só leitura, sem autenticação)
+
+Base: `/api/v1` · Limite: 120 pedidos/minuto por IP · Respostas em JSON.
+
+| Método | Endpoint                              | Descrição                                                   |
+|--------|---------------------------------------|-------------------------------------------------------------|
+| GET    | `/estatisticas`                       | Totais de cada tipo de dado                                 |
+| GET    | `/pesquisa?q=termo`                   | Pesquisa por nome em províncias, municípios, comunas e distritos |
+| GET    | `/provincias`                         | Lista de províncias (`?q=`, `?include=governo,municipios`)  |
+| GET    | `/provincias/{id}`                    | Província com governo e municípios                          |
+| GET    | `/provincias/{id}/municipios`         | Municípios da província (`?q=`)                             |
+| GET    | `/provincias/{id}/governo`            | Governador e vice-governadores                              |
+| GET    | `/municipios`                         | Municípios, paginado (`?q=`, `?provincia_id=`, `?per_page=`) |
+| GET    | `/municipios/{id}`                    | Município com província, comunas e distritos                |
+| GET    | `/municipios/{id}/comunas`            | Comunas do município                                        |
+| GET    | `/municipios/{id}/distritos`          | Distritos do município                                      |
+| GET    | `/comunas`                            | Comunas, paginado (`?q=`, `?municipio_id=`, `?provincia_id=`) |
+| GET    | `/comunas/{id}`                       | Comuna com município e província                            |
+| GET    | `/distritos`                          | Distritos, paginado (mesmos filtros das comunas)            |
+| GET    | `/distritos/{id}`                     | Distrito com município e província                          |
+| GET    | `/governadores`                       | Governadores provinciais (`?q=`, `?provincia_id=`)          |
+| GET    | `/vice-governadores`                  | Vice-governadores (`?q=`, `?provincia_id=`)                 |
+
+O `id` de cada província é o **código oficial** usado pelas fontes governamentais
+(1–18 e 22–24), por isso `/provincias/11` é sempre Luanda.
+
+Listas paginadas aceitam `per_page` (1–500, por omissão 50) e `page`, e devolvem
+`links` e `meta` no formato padrão do Laravel. Um recurso inexistente devolve
+`404 {"message": "Recurso não encontrado."}`.
+
+### Exemplos
+
+```bash
+curl http://localhost:8000/api/v1/provincias/11
+```
 
 ```json
 {
-  "provinces": [
-    {
-      "it_id_provincia": 15,
-      "vc_nome": "MOXICO",
-      "vc_governador": {
-        "vc_nome": "Ernesto Muangala",
-        "vc_data_nomeacao": "11/10/2022",
-        "vc_imagem": "https://plataformacipra.gov.ao/..."
-      },
-      "vc_vice_governadores": [
-        {
-          "vc_nome": "Wilson Agnelo Chinhama Augusto",
-          "vc_setor": "Serviços Técnicos e Infra-estruturas",
-          "vc_data_nomeacao": "11/10/2022",
-          "vc_imagem": "https://sys.portais.gov.ao/..."
-        }
-      ],
-      "vc_capital": "Luena",
-      "vc_linguas": "Português, Cokwe, Nganguela",
-      "vc_densidade_populacional": "00",
-      "vc_data_fundacao_provincia": "15-09-1917",
-      "vc_extensao": "223.023 km²",
-      "vc_etnias": "Ovanga",
-      "it_numero_municipios": 12,
-      "municipalities": [...]
-    }
-  ]
+  "data": {
+    "id": 11,
+    "codigo": 11,
+    "nome": "LUANDA",
+    "capital": "INGOMBOTA",
+    "linguas": ["Português", "Kimbundu"],
+    "etnias": ["Ambundu"],
+    "extensao": "18.826 km²",
+    "densidade_populacional": null,
+    "data_fundacao": "1576-01-25",
+    "numero_municipios": 16,
+    "governador": {
+      "id": 9,
+      "nome": "Luís Manuel da Fonseca Nunes",
+      "data_nomeacao": "2024-10-31",
+      "imagem": "https://plataformacipra.gov.ao/...",
+      "provincia_id": 11
+    },
+    "vice_governadores": [ ... ],
+    "municipios": [
+      { "id": 171, "nome": "BELAS", "provincia_id": 11, "administrador": "...", "data_fundacao": null, "numero_comunas": 4, "numero_distritos": 0 }
+    ]
+  }
 }
+```
+
+```bash
+curl "http://localhost:8000/api/v1/municipios?provincia_id=1&per_page=2"
+curl "http://localhost:8000/api/v1/pesquisa?q=kilamba"
 ```
 
 ---
 
-## 🤝 Como Contribuir
+## 🔐 API de gestão (autenticada)
 
-Contribuições são bem-vindas! Aqui estão algumas formas de ajudar:
-
-* 🐞 **Reportar problemas**: Abra uma *issue* para relatar erros ou dados incorretos
-* 💡 **Melhorar o script**: Envie *pull requests* com suporte a novas fontes ou melhorias de performance
-* 📚 **Adicionar documentação**: Expanda este README com tutoriais ou exemplos de uso
-* 🔌 **Criar APIs**: Desenvolva APIs ou outros formatos de saída (ex.: CSV, SQL)
-
-### ✅ Passos para Contribuir
+O Express Code gerou também um CRUD completo, protegido por **Laravel Sanctum** e
+pelas policies de cada entidade, para quem administra os dados:
 
 ```bash
-# Faça um fork do repositório
-git checkout -b minha-feature
+# Obter token
+curl -X POST http://localhost:8000/api/v1/auth/login \
+  -H "Accept: application/json" -d email=superadmin@app.com -d password=password
 
-# Faça commit das alterações
-git commit -m "Adiciona nova funcionalidade"
-
-# Envie para o seu fork
-git push origin minha-feature
+# Usar o token
+curl -H "Authorization: Bearer <token>" -H "Accept: application/json" \
+  http://localhost:8000/api/v1/geografia/provincia/index
 ```
 
-Depois, abra um **Pull Request** explicando suas mudanças!
+Rotas por entidade (`provincia`, `municipio`, `comuna`, `distrito`, `governador`,
+`vice_governador`) em `/api/v1/geografia/{entidade}/`: `index`, `show/{id}`, `store`,
+`update/{id}`, `destroy/{id}`, `restore/{id}`, `trashed`, entre outras. A mesma
+gestão está disponível no painel web.
+
+---
+
+## 🔄 Actualizar os dados
+
+Instale as dependências do scraper no servidor:
+
+```bash
+pip install -r scraper/requirements.txt
+```
+
+**Pelo painel:** em **Divisão Administrativa → Recolha de dados**, clique em
+**Correr o scraper**. A execução corre na fila de trabalhos, por isso o servidor
+precisa de ter um worker activo:
+
+```bash
+php artisan queue:work --timeout=2000
+```
+
+A página da execução mostra o output em directo. No fim, os dados são importados
+para a base de dados (se a opção estiver marcada) ou podem ser importados depois
+com um clique.
+
+**Pela linha de comandos:**
+
+```bash
+php artisan angola:scrape --importar     # corre o scraper e importa
+php artisan db:seed --class=AngolaGeoDataSeeder   # só importa o ficheiro actual
+```
+
+Variáveis opcionais no `.env`: `SCRAPER_PYTHON` (executável do Python, por exemplo
+de um virtualenv) e `SCRAPER_TIMEOUT` (segundos, por omissão 1800).
+
+O scraper junta a recolha nova com o ficheiro que já existe (`scraper/dados.py`):
+um valor novo só substitui o anterior se não vier vazio, e as listas de comunas e
+distritos são unidas. Assim, se as fontes deixarem de publicar um campo (como
+aconteceu com os administradores municipais), o ficheiro não o perde.
+
+A importação é idempotente: actualiza os registos pelas suas chaves naturais
+(código da província, nome do município dentro da província, etc.) sem os duplicar.
+Um campo que a fonte deixe de publicar (vazio) não apaga o valor que já está na base
+de dados. Cada província tem um governador: quando a fonte publica outro, o registo
+é actualizado. Os vice-governadores que deixam de constar vão para os eliminados.
+
+Os ficheiros `database/data/angola_municipios.json` e `angola_municipios.php`
+continuam disponíveis para quem quiser usar os dados sem a API.
+
+---
+
+## 🧪 Testes
+
+```bash
+php artisan test tests/Feature/ApiPublicaTest.php tests/Feature/PainelAdminTest.php
+python3 -m unittest discover -s scraper      # junção dos dados do scraper
+```
+
+---
+
+## 🗂️ Estrutura
+
+```
+app/Http/Controllers/Api/Publico/   API pública (escrita à mão)
+app/Http/Resources/Publico/         Formato JSON da API pública
+routes/api/v1/publico.php           Rotas públicas
+database/data/                      Dados extraídos (JSON e PHP)
+database/seeders/AngolaGeoDataSeeder.php
+app/Http/Controllers/Painel/Geografia/ScraperController.php   Ecrã "Recolha de dados"
+app/Services/Scraper/ScraperService.php, app/Jobs/RunScraperJob.php
+app/Http/Controllers/Painel/Sistema/   RBAC: papéis, utilizadores, acções, módulos, grupos, menus
+app/Services/Auth/PermissionResolver.php
+scraper/                            Scraper Python das fontes oficiais
+expresscode/schema.json             Schema usado para gerar a base com o Express Code
+```
 
 ---
 
 ## ⚠️ Avisos
 
-* ⚖️ **Uso Ético**: Este script realiza scraping de sites governamentais. Respeite os termos de uso e implemente `delays` entre as requisições.
-* 🔄 **Atualização dos dados**: Execute o script periodicamente para manter os arquivos `angola_municipios.json` e `angola_municipios.php` atualizados.
-* 🌐 **Conexão ativa**: Certifique-se de ter uma boa conexão, já que o script depende dos sites `governo.gov.ao` e `iapi.gov.ao`.
+- **Uso ético**: o scraper acede a sites governamentais. Respeite os termos de uso e
+  não o execute com demasiada frequência.
+- **Qualidade dos dados**: os dados são os publicados pelas fontes oficiais. Alguns
+  campos vêm vazios (como alguns governadores ou a área de algumas províncias). Nesses
+  casos a API devolve `null`.
+- **`densidade_populacional`**: é o nome que a fonte usa, mas os valores publicados
+  parecem ser a população total da província (Luanda: `8 816 297`), não habitantes
+  por km². O valor é devolvido tal como vem da fonte.
 
----
+## 🤝 Contribuir
+
+Contribuições são bem-vindas: correcções de dados, novas fontes no scraper ou novos
+endpoints. Abra uma *issue* ou um *pull request*.
 
 ## 📄 Licença
 
-Este projeto está licenciado sob a **MIT License**. Você pode usar, modificar e distribuir o código, desde que mantenha os créditos.
+MIT. Pode usar, modificar e distribuir o código, desde que mantenha os créditos.
 
----
-
-## 📬 Contato
-
-Para sugestões, dúvidas ou suporte, abra uma *issue* neste repositório ou entre em contato via e-mail:
+## 📬 Contacto
 
 📧 **[dissoloquelebengui67@gmail.com](mailto:dissoloquelebengui67@gmail.com)**
-
----
-
-> **AngolaGeoData**: Facilitando o acesso a informações geográficas de Angola para desenvolvedores de todo o mundo!
