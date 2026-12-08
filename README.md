@@ -301,8 +301,7 @@ php artisan test
 python3 -m unittest discover -s scraper      # junção dos dados do scraper
 ```
 
-O CI (`.github/workflows/ci.yml`) corre os dois em cada pull request e em cada push
-para `main`, e faz também o build da imagem Docker de produção.
+Corra os dois antes de cada pull request (o repositório não tem CI).
 
 ---
 
