@@ -173,7 +173,7 @@
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li>
-                        <a class="mt-0 dropdown-item" href="{{-- route('profile.show') --}}">
+                        <a class="mt-0 dropdown-item" href="{{ route('system.profile.show') }}">
                             <div class="d-flex align-items-center">
                                 <div class="flex-shrink-0 me-3">
                                     <div class="avatar avatar-online">
@@ -197,12 +197,12 @@
                     </li>
                     <li><div class="my-1 dropdown-divider"></div></li>
                     <li>
-                        <a class="dropdown-item" href="{{-- route('profile.show') --}}">
+                        <a class="dropdown-item" href="{{ route('system.profile.show') }}">
                             <i class="icon-base bx bx-user icon-md me-3"></i>O meu perfil
                         </a>
                     </li>
                     <li>
-                        <a class="dropdown-item" href="{{-- route('profile.show') --}}#security">
+                        <a class="dropdown-item" href="{{ route('system.profile.show') }}#security">
                             <i class="icon-base bx bx-cog icon-md me-3"></i>Definições
                         </a>
                     </li>

@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Actions\Jetstream\DeleteUser;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Jetstream\Jetstream;
 
@@ -13,7 +12,9 @@ class JetstreamServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Os ecrãs do Jetstream (/user/profile, sessões, conta) não fazem parte
+        // desta aplicação e davam erro 500: o perfil está em system/profile.
+        Jetstream::ignoreRoutes();
     }
 
     /**
@@ -23,7 +24,6 @@ class JetstreamServiceProvider extends ServiceProvider
     {
         $this->configurePermissions();
 
-        Jetstream::deleteUsersUsing(DeleteUser::class);
     }
 
     /**

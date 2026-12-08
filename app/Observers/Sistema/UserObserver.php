@@ -74,6 +74,13 @@ class UserObserver
 
     public function deleted(User $model): void
     {
+        // Eliminação permanente: o registo (e o histórico, em cascata) já não
+        // existe, e gravar o histórico violava a chave estrangeira — a purga
+        // de utilizadores no painel falhava.
+        if ($model->isForceDeleting()) {
+            return;
+        }
+
         UserHistory::create([
             'it_id_user' => $model->id,
             'it_id_changed_by'       => auth()->id(),

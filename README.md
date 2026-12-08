@@ -145,6 +145,11 @@ consultam essas permissões através do `PermissionResolver`.
 As permissões iniciais estão em `database/seeders/RoleMenuPermissionSeeder.php`;
 depois do seed alteram-se no painel, em **Sistema → Papéis → editar**.
 
+**Contas:** não há registo público. As contas são criadas por um administrador em
+**Sistema → Utilizadores**; cada utilizador altera o nome, o email e a password no seu
+perfil. A recuperação de password ("Esqueci-me da password", no login) envia um email:
+configure as variáveis `MAIL_*` para que chegue aos utilizadores.
+
 Os módulos de RBAC (Acções, Módulos, Grupos de Menu, Menus, matriz de permissões
 no papel e `PermissionResolver`) vêm do projecto **banco-sol**.
 
@@ -292,9 +297,11 @@ continuam disponíveis para quem quiser usar os dados sem a API.
 ## 🧪 Testes
 
 ```bash
-php artisan test tests/Feature/ApiPublicaTest.php tests/Feature/PainelAdminTest.php tests/Feature/DeployTest.php tests/Feature/SiteTest.php
+php artisan test
 python3 -m unittest discover -s scraper      # junção dos dados do scraper
 ```
+
+Corra os dois antes de cada pull request (o repositório não tem CI).
 
 ---
 
@@ -337,7 +344,8 @@ endpoints. Abra uma *issue* ou um *pull request*.
 
 ## 📄 Licença
 
-MIT. Pode usar, modificar e distribuir o código, desde que mantenha os créditos.
+MIT — ver [`LICENSE`](LICENSE). Pode usar, modificar e distribuir o código, desde que
+mantenha os créditos.
 
 ## 📬 Contacto
 

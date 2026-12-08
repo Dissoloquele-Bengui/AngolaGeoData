@@ -138,7 +138,7 @@ class DistritoRepositoryTest extends TestCase
     private function _makeDtoCreate(): CreateDistritoDTO
     {
         return CreateDistritoDTO::fromValidated([
-            'it_id_municipio' => 1,
+            'it_id_municipio' => \App\Models\Municipio::factory()->create()->id,
             'vc_nome' => 'teste',
         ]);
     }
@@ -146,7 +146,7 @@ class DistritoRepositoryTest extends TestCase
     private function _makeDtoUpdate(int $id): UpdateDistritoDTO
     {
         return UpdateDistritoDTO::fromValidated($id, [
-            'it_id_municipio' => 1,
+            'it_id_municipio' => \App\Models\Municipio::factory()->create()->id,
             'vc_nome' => 'actualizado',
         ]);
     }

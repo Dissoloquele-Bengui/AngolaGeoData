@@ -138,7 +138,7 @@ class ComunaRepositoryTest extends TestCase
     private function _makeDtoCreate(): CreateComunaDTO
     {
         return CreateComunaDTO::fromValidated([
-            'it_id_municipio' => 1,
+            'it_id_municipio' => \App\Models\Municipio::factory()->create()->id,
             'vc_nome' => 'teste',
         ]);
     }
@@ -146,7 +146,7 @@ class ComunaRepositoryTest extends TestCase
     private function _makeDtoUpdate(int $id): UpdateComunaDTO
     {
         return UpdateComunaDTO::fromValidated($id, [
-            'it_id_municipio' => 1,
+            'it_id_municipio' => \App\Models\Municipio::factory()->create()->id,
             'vc_nome' => 'actualizado',
         ]);
     }

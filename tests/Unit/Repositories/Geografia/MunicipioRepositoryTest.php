@@ -138,7 +138,7 @@ class MunicipioRepositoryTest extends TestCase
     private function _makeDtoCreate(): CreateMunicipioDTO
     {
         return CreateMunicipioDTO::fromValidated([
-            'it_id_provincia' => 1,
+            'it_id_provincia' => \App\Models\Provincia::factory()->create()->id,
             'vc_nome' => 'teste',
             'vc_administrador' => 'teste',
             'dt_data_fundacao' => '2024-01-01',
@@ -150,7 +150,7 @@ class MunicipioRepositoryTest extends TestCase
     private function _makeDtoUpdate(int $id): UpdateMunicipioDTO
     {
         return UpdateMunicipioDTO::fromValidated($id, [
-            'it_id_provincia' => 1,
+            'it_id_provincia' => \App\Models\Provincia::factory()->create()->id,
             'vc_nome' => 'actualizado',
             'vc_administrador' => 'actualizado',
             'dt_data_fundacao' => '2024-06-01',
