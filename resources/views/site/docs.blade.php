@@ -66,14 +66,14 @@
 
         <section id="erros">
             <h2>Erros</h2>
-            <table>
+            <div class="tabela"><table>
                 <thead><tr><th>Código</th><th>Quando</th><th>Corpo</th></tr></thead>
                 <tbody>
                     <tr><td><code>404</code></td><td>O recurso não existe (ex.: <code>/provincias/99</code>).</td><td><code>{"message": "Recurso não encontrado."}</code></td></tr>
                     <tr><td><code>422</code></td><td>Parâmetro inválido (ex.: <code>/pesquisa</code> sem <code>q</code>).</td><td><code>{"message": "…", "errors": {"q": ["…"]}}</code></td></tr>
                     <tr><td><code>429</code></td><td>Limite de {{ $limite }} pedidos por minuto excedido.</td><td><code>{"message": "Too Many Attempts."}</code></td></tr>
                 </tbody>
-            </table>
+            </table></div>
         </section>
 
         @foreach($grupos as $grupo)
@@ -92,14 +92,14 @@
                             <p>{{ $descricao }}</p>
 
                             @if($params)
-                                <table>
+                                <div class="tabela"><table>
                                     <thead><tr><th>Parâmetro</th><th>Tipo</th><th>Descrição</th></tr></thead>
                                     <tbody>
                                         @foreach($params as [$nome, $tipo, $desc])
                                             <tr><td><code>{{ $nome }}</code></td><td class="tipo">{{ $tipo }}</td><td>{{ $desc }}</td></tr>
                                         @endforeach
                                     </tbody>
-                                </table>
+                                </table></div>
                             @endif
 
                             @if($exemploCaminho)
@@ -132,14 +132,14 @@
             <p class="muted">Campos devolvidos por cada tipo de registo.</p>
             @foreach($objectos as $nome => $campos)
                 <h3 style="font-size:1.2rem;margin-top:28px">{{ $nome }}</h3>
-                <table>
+                <div class="tabela"><table>
                     <thead><tr><th>Campo</th><th>Tipo</th><th>Descrição</th></tr></thead>
                     <tbody>
                         @foreach($campos as [$campo, $tipo, $desc])
                             <tr><td><code>{{ $campo }}</code></td><td class="tipo">{{ $tipo }}</td><td>{{ $desc }}</td></tr>
                         @endforeach
                     </tbody>
-                </table>
+                </table></div>
             @endforeach
             <p class="aviso"><strong>Nota sobre <code>populacao</code>:</strong> a fonte oficial publica
                este valor com o nome "Densidade Populacional", mas trata-se da população total da
