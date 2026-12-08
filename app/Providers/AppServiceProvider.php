@@ -55,6 +55,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Com APP_URL em https, todos os URLs gerados são https — mesmo que um
+        // proxy não envie X-Forwarded-Proto.
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
+
         // Limpa a cache de permissões do papel sempre que uma permissão muda.
         \App\Models\RoleMenuPermission::observe(\App\Observers\RoleMenuPermissionObserver::class);
 

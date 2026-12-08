@@ -13,7 +13,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->trustProxies(headers: \Illuminate\Http\Request::HEADER_X_FORWARDED_FOR, at: '*');
+        // Atrás de um proxy que termina o HTTPS (Coolify/Traefik, Nginx) o
+        // contentor recebe HTTP. Sem confiar em X-Forwarded-Proto/Host/Port o
+        // Laravel gera URLs e redirects http:// (CSS/JS bloqueados como
+        // "mixed content", login a falhar). '*': a app só é acessível pelo proxy.
+        $middleware->trustProxies(
+            at: '*',
+            headers: \Illuminate\Http\Request::HEADER_X_FORWARDED_FOR
+                | \Illuminate\Http\Request::HEADER_X_FORWARDED_HOST
+                | \Illuminate\Http\Request::HEADER_X_FORWARDED_PORT
+                | \Illuminate\Http\Request::HEADER_X_FORWARDED_PROTO,
+        );
         $middleware->web(append: [
             \App\Http\Middleware\EnsureCurrentUnit::class,
         ]);
