@@ -68,9 +68,6 @@ class ProvinciaDataTable
             ->filterColumn('vc_extensao', function ($query, $keyword) {
                 $query->where('provincias.vc_extensao', 'like', "%{$keyword}%");
             })
-            ->filterColumn('vc_densidade_populacional', function ($query, $keyword) {
-                $query->where('provincias.vc_densidade_populacional', 'like', "%{$keyword}%");
-            })
 
 
 
@@ -166,8 +163,8 @@ class ProvinciaDataTable
                 ->title('Etnias'),
             Column::make('vc_extensao')
                 ->title('Extensão territorial'),
-            Column::make('vc_densidade_populacional')
-                ->title('Densidade populacional'),
+            Column::make('it_populacao')
+                ->title('População'),
             Column::make('dt_data_fundacao')
                 ->title('Data de fundação'),
             Column::make('it_numero_municipios')

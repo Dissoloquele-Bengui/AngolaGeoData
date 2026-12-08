@@ -20,7 +20,7 @@ Gestão de províncias no sistema.
 | Línguas | Não | Texto | — |
 | Etnias | Não | Texto | — |
 | Extensão territorial | Não | Texto | — |
-| Densidade populacional | Não | Texto | — |
+| População | Não | Número inteiro | — |
 | Data de fundação | Não | Data | — |
 | Número de municípios | Não | Número inteiro | — |
 

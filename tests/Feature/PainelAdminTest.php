@@ -226,6 +226,7 @@ PY);
         // e mudou o governador.
         $nova = $this->provincia([
             'vc_extensao' => '00 km²',
+            'vc_densidade_populacional' => '8 816 297',
             'vc_governador' => ['vc_nome' => 'Governador B', 'vc_data_nomeacao' => '17/12/2024', 'vc_imagem' => ''],
             'municipalities' => [[
                 'vc_nome' => 'BELAS', 'vc_comunas' => ['Benfica', 'Ramiros'], 'vc_distritos' => [],
@@ -236,6 +237,7 @@ PY);
         $this->seed(AngolaGeoDataSeeder::class);
 
         $this->assertSame('18.826 km²', Provincia::find(11)->vc_extensao);
+        $this->assertSame(8816297, Provincia::find(11)->it_populacao);
         $this->assertSame('Administrador A', Municipio::where('vc_nome', 'BELAS')->first()->vc_administrador);
 
         $governadores = Governador::where('it_id_provincia', 11)->get();

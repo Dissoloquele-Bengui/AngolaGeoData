@@ -61,10 +61,11 @@
 
 
     <x-form.input
-        name="vc_densidade_populacional"
-        label="Densidade populacional"
-        :value="old('vc_densidade_populacional', $item->vc_densidade_populacional ?? null)"
-        col="col-md-6"
+        name="it_populacao"
+        type="number"
+        label="População"
+        :value="old('it_populacao', $item->it_populacao ?? null)"
+        col="col-md-4"
     />
 
 

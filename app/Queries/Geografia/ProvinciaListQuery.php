@@ -83,7 +83,7 @@ final class ProvinciaListQuery
             'vc_linguas',
             'vc_etnias',
             'vc_extensao',
-            'vc_densidade_populacional',
+            'it_populacao',
             'dt_data_fundacao',
             'it_numero_municipios',
             'municipio_count',

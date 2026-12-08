@@ -67,7 +67,8 @@ class AngolaGeoDataSeeder extends Seeder
                 'vc_linguas'                => $this->texto($p['vc_linguas'] ?? null),
                 'vc_etnias'                 => $this->texto($p['vc_etnias'] ?? null),
                 'vc_extensao'               => $this->texto($p['vc_extensao'] ?? null),
-                'vc_densidade_populacional' => $this->texto($p['vc_densidade_populacional'] ?? null),
+                // A fonte chama-lhe "densidade populacional", mas é a população total.
+                'it_populacao'              => $this->inteiro($p['vc_densidade_populacional'] ?? null),
                 'dt_data_fundacao'          => $this->data($p['vc_data_fundacao_provincia'] ?? null),
                 'deleted_at'                => null,
             ]),
@@ -181,6 +182,13 @@ class AngolaGeoDataSeeder extends Seeder
     private function preservar(array $valores): array
     {
         return array_filter($valores, fn ($v, $k) => $v !== null || $k === 'deleted_at', ARRAY_FILTER_USE_BOTH);
+    }
+
+    /** "8 816 297" → 8816297; vazio ou zero → null. */
+    private function inteiro(?string $valor): ?int
+    {
+        $digitos = preg_replace('/\D/', '', (string) $this->texto($valor));
+        return ($digitos === '' || (int) $digitos === 0) ? null : (int) $digitos;
     }
 
     private function texto(?string $valor): ?string

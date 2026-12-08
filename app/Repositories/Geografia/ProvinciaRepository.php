@@ -248,9 +248,6 @@ class ProvinciaRepository implements ProvinciaRepositoryInterface
         if (!empty($filters['vc_extensao'])) {
             $query->where('vc_extensao', 'like', '%' . $filters['vc_extensao'] . '%');
         }
-        if (!empty($filters['vc_densidade_populacional'])) {
-            $query->where('vc_densidade_populacional', 'like', '%' . $filters['vc_densidade_populacional'] . '%');
-        }
         if (!empty($filters['dt_data_fundacao_from'])) {
             $query->whereDate('dt_data_fundacao', '>=', $filters['dt_data_fundacao_from']);
         }

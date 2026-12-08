@@ -81,13 +81,14 @@
           }
         },
         {
-          "name": "vc_densidade_populacional",
-          "type": "string",
-          "display_label": "Densidade populacional",
+          "name": "it_populacao",
+          "type": "integer",
+          "display_label": "População",
           "options": null,
           "validation": {
             "required": false
-          }
+          },
+          "rules": "nullable|integer|min:0"
         },
         {
           "name": "dt_data_fundacao",

@@ -19,6 +19,9 @@ return [
     // Tempo máximo de uma execução, em segundos.
     'timeout' => (int) env('SCRAPER_TIMEOUT', 1800),
 
+    // Recolha automática: expressão cron (ex.: "30 3 * * 1"). Vazio = desligada.
+    'agendamento' => env('SCRAPER_AGENDAMENTO'),
+
     // Quantos caracteres do output guardar por execução (fica o final).
     'output_limit' => 200_000,
 ];

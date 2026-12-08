@@ -144,7 +144,7 @@ class ProvinciaRepositoryTest extends TestCase
             'vc_linguas' => 'teste',
             'vc_etnias' => 'teste',
             'vc_extensao' => 'teste',
-            'vc_densidade_populacional' => 'teste',
+            'it_populacao' => 1,
             'dt_data_fundacao' => '2024-01-01',
             'it_numero_municipios' => 1,
         ]);
@@ -159,7 +159,7 @@ class ProvinciaRepositoryTest extends TestCase
             'vc_linguas' => 'actualizado',
             'vc_etnias' => 'actualizado',
             'vc_extensao' => 'actualizado',
-            'vc_densidade_populacional' => 'actualizado',
+            'it_populacao' => 1,
             'dt_data_fundacao' => '2024-06-01',
             'it_numero_municipios' => 1,
         ]);
