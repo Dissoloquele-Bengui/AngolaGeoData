@@ -86,6 +86,30 @@ Para confirmar:
   su -s /bin/sh -c "php artisan angola:scrape --importar" www-data
   ```
 
+## Problemas comuns
+
+**`getaddrinfo for … failed: Temporary failure in name resolution` e o contentor fica
+"unhealthy"**: a aplicação não encontra a base de dados. Quase sempre é o build pack
+errado: se o log do deploy diz *"Dockerfile or Docker Image based deployment detected"*,
+o recurso foi criado com o build pack **Dockerfile**, que só constrói a aplicação. O
+MySQL não existe e o `DB_HOST` aponta para um nome que o contentor não alcança.
+
+Recrie o recurso com o build pack **Docker Compose** e
+`/docker-compose.coolify.yml` (passo 1). Esse compose cria o MySQL junto da aplicação
+e liga-os pelo nome `db`. Não defina `DB_HOST`, `DB_USERNAME` nem `DB_PASSWORD` à mão.
+
+Se preferir mesmo uma base de dados MySQL criada à parte no Coolify, ela tem de estar
+a correr, no mesmo servidor e na mesma rede (*destination*) da aplicação, e o
+`DB_HOST` tem de ser o nome interno que o Coolify mostra na base de dados.
+
+**Aviso `SecretsUsedInArgOrEnv` no build**: o Coolify passa as variáveis de ambiente
+ao build como `ARG`. Não deixe no recurso variáveis que esta aplicação não usa (por
+exemplo `AWS_*` copiadas de outro projecto) e, nas que são segredos, desmarque
+*Available at Buildtime*.
+
+**O entrypoint diz ao fim de 2 minutos o que falhou**: nome que não existe na rede,
+credenciais recusadas, etc. Veja-o no separador **Logs** do serviço `app`.
+
 ## Notas
 
 - Não há `ports:` no compose: todo o tráfego entra pelo proxy do Coolify, que

@@ -26,7 +26,7 @@ FROM php:8.3-apache
 # scraper (scraper/requirements.txt), sem precisar de pip na imagem.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libzip-dev libpng-dev libjpeg-dev libfreetype6-dev libicu-dev \
-        supervisor python3 python3-requests python3-bs4 \
+        supervisor curl python3 python3-requests python3-bs4 \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install pdo_mysql exif pcntl bcmath gd zip intl \
     && docker-php-ext-enable opcache \
@@ -67,6 +67,6 @@ ENV SCRAPER_PYTHON=/usr/bin/python3
 
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-    CMD php -r 'exit(@file_get_contents("http://127.0.0.1/up") === false ? 1 : 0);'
+    CMD curl -fsS -o /dev/null http://127.0.0.1/up || exit 1
 
 ENTRYPOINT ["entrypoint"]
