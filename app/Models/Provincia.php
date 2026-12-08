@@ -19,7 +19,7 @@ use App\Models\ViceGovernador;
  * @property string|null $vc_linguas
  * @property string|null $vc_etnias
  * @property string|null $vc_extensao
- * @property string|null $vc_densidade_populacional
+ * @property int|null $it_populacao
  * @property string|null $dt_data_fundacao
  * @property int|null $it_numero_municipios
  */
@@ -32,6 +32,7 @@ class Provincia extends Model{
 
     protected $casts = [
         'it_codigo' => 'integer',
+        'it_populacao' => 'integer',
         'dt_data_fundacao' => 'date',
         'it_numero_municipios' => 'integer',
     ];

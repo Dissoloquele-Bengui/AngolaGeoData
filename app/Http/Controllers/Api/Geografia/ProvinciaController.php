@@ -140,7 +140,7 @@ class ProvinciaController extends Controller
      * @bodyParam vc_linguas string optional Línguas. Example: "exemplo"
      * @bodyParam vc_etnias string optional Etnias. Example: "exemplo"
      * @bodyParam vc_extensao string optional Extensão territorial. Example: "exemplo"
-     * @bodyParam vc_densidade_populacional string optional Densidade populacional. Example: "exemplo"
+     * @bodyParam it_populacao integer optional População. Example: 1
      * @bodyParam dt_data_fundacao date optional Data de fundação. Example: "2024-01-01"
      * @bodyParam it_numero_municipios integer optional Número de municípios. Example: 1
      * @response 201 {"success":true,"message":"Província criado com sucesso","data":{}}
@@ -187,7 +187,7 @@ class ProvinciaController extends Controller
      * @bodyParam vc_linguas string optional Línguas. Example: "exemplo"
      * @bodyParam vc_etnias string optional Etnias. Example: "exemplo"
      * @bodyParam vc_extensao string optional Extensão territorial. Example: "exemplo"
-     * @bodyParam vc_densidade_populacional string optional Densidade populacional. Example: "exemplo"
+     * @bodyParam it_populacao integer optional População. Example: 1
      * @bodyParam dt_data_fundacao date optional Data de fundação. Example: "2024-01-01"
      * @bodyParam it_numero_municipios integer optional Número de municípios. Example: 1
      * @response 200 {"success":true,"message":"Província actualizado com sucesso","data":{}}

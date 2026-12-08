@@ -22,7 +22,7 @@ class ProvinciaResource extends JsonResource
             'vc_linguas' => $this->vc_linguas,
             'vc_etnias' => $this->vc_etnias,
             'vc_extensao' => $this->vc_extensao,
-            'vc_densidade_populacional' => $this->vc_densidade_populacional,
+            'it_populacao' => $this->it_populacao !== null ? (int) $this->it_populacao : null,
             'dt_data_fundacao' => $this->dt_data_fundacao?->format('Y-m-d'),
             'it_numero_municipios' => $this->it_numero_municipios !== null ? (int) $this->it_numero_municipios : null,
 

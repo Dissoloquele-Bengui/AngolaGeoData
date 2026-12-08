@@ -37,7 +37,7 @@
         ['data' => 'vc_linguas', 'title' => 'Línguas'],
         ['data' => 'vc_etnias', 'title' => 'Etnias'],
         ['data' => 'vc_extensao', 'title' => 'Extensão territorial'],
-        ['data' => 'vc_densidade_populacional', 'title' => 'Densidade populacional'],
+        ['data' => 'it_populacao', 'title' => 'População'],
         ['data' => 'dt_data_fundacao', 'title' => 'Data de fundação'],
         ['data' => 'it_numero_municipios', 'title' => 'Número de municípios'],
 

@@ -29,7 +29,7 @@ abstract class BaseProvinciaRequest extends FormRequest
             'vc_linguas' => 'sometimes|nullable|string',
             'vc_etnias' => 'sometimes|nullable|string',
             'vc_extensao' => 'sometimes|nullable|string',
-            'vc_densidade_populacional' => 'sometimes|nullable|string',
+            'it_populacao' => 'sometimes|nullable|integer',
             'dt_data_fundacao' => 'sometimes|nullable|date',
             'it_numero_municipios' => 'sometimes|nullable|integer',
 
@@ -50,7 +50,7 @@ abstract class BaseProvinciaRequest extends FormRequest
             'vc_linguas' => 'Línguas',
             'vc_etnias' => 'Etnias',
             'vc_extensao' => 'Extensão territorial',
-            'vc_densidade_populacional' => 'Densidade populacional',
+            'it_populacao' => 'População',
             'dt_data_fundacao' => 'Data de fundação',
             'it_numero_municipios' => 'Número de municípios',
         ];

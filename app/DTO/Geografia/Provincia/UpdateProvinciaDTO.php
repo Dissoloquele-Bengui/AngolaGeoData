@@ -14,7 +14,7 @@ readonly class UpdateProvinciaDTO
         public ?string $vc_linguas,
         public ?string $vc_etnias,
         public ?string $vc_extensao,
-        public ?string $vc_densidade_populacional,
+        public ?int $it_populacao,
         public ?string $dt_data_fundacao,
         public ?int $it_numero_municipios,
     ) {}
@@ -33,7 +33,7 @@ readonly class UpdateProvinciaDTO
             vc_linguas: $data['vc_linguas'] ?? null,
             vc_etnias: $data['vc_etnias'] ?? null,
             vc_extensao: $data['vc_extensao'] ?? null,
-            vc_densidade_populacional: $data['vc_densidade_populacional'] ?? null,
+            it_populacao: $data['it_populacao'] ?? null,
             dt_data_fundacao: $data['dt_data_fundacao'] ?? null,
             it_numero_municipios: $data['it_numero_municipios'] ?? null,
         );
@@ -52,7 +52,7 @@ readonly class UpdateProvinciaDTO
             'vc_linguas' => $this->vc_linguas,
             'vc_etnias' => $this->vc_etnias,
             'vc_extensao' => $this->vc_extensao,
-            'vc_densidade_populacional' => $this->vc_densidade_populacional,
+            'it_populacao' => $this->it_populacao,
             'dt_data_fundacao' => $this->dt_data_fundacao,
             'it_numero_municipios' => $this->it_numero_municipios,
         ], fn($value) => $value !== null);

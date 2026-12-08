@@ -38,7 +38,7 @@ class CreateProvinciaDTOTest extends TestCase
         $this->assertNull($dto->vc_linguas);
         $this->assertNull($dto->vc_etnias);
         $this->assertNull($dto->vc_extensao);
-        $this->assertNull($dto->vc_densidade_populacional);
+        $this->assertNull($dto->it_populacao);
         $this->assertNull($dto->dt_data_fundacao);
         $this->assertNull($dto->it_numero_municipios);
     }
@@ -68,7 +68,7 @@ class CreateProvinciaDTOTest extends TestCase
             'vc_linguas' => 'valor_teste',
             'vc_etnias' => 'valor_teste',
             'vc_extensao' => 'valor_teste',
-            'vc_densidade_populacional' => 'valor_teste',
+            'it_populacao' => 1,
             'dt_data_fundacao' => '2024-01-01',
             'it_numero_municipios' => 1,
         ];

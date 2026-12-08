@@ -32,7 +32,7 @@ class ProvinciaFactory extends Factory
             'vc_linguas' => $this->faker->optional()->word(),
             'vc_etnias' => $this->faker->optional()->word(),
             'vc_extensao' => $this->faker->optional()->word(),
-            'vc_densidade_populacional' => $this->faker->optional()->word(),
+            'it_populacao' => $this->faker->optional()->numberBetween(1, 999),
             'dt_data_fundacao' => $this->faker->optional()->dateTimeBetween('-1 year', 'now')?->format('Y-m-d'),
             'it_numero_municipios' => $this->faker->optional()->numberBetween(1, 999),
         ];

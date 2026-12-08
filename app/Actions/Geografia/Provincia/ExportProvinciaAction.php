@@ -36,7 +36,7 @@ class ExportProvinciaAction
             'vc_linguas' => 'Línguas',
             'vc_etnias' => 'Etnias',
             'vc_extensao' => 'Extensão territorial',
-            'vc_densidade_populacional' => 'Densidade populacional',
+            'it_populacao' => 'População',
             'dt_data_fundacao' => 'Data de fundação',
             'it_numero_municipios' => 'Número de municípios',
             'created_at' => 'Criado em',

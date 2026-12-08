@@ -46,7 +46,7 @@
             <x-widgets.data-card-row label="Extensão territorial" :value="$item->vc_extensao ?? '—'" />
 
 
-            <x-widgets.data-card-row label="Densidade populacional" :value="$item->vc_densidade_populacional ?? '—'" />
+            <x-widgets.data-card-row label="População" :value="$item->it_populacao ?? '—'" />
 
 
             <x-widgets.data-card-row label="Data de fundação" :value="$item->dt_data_fundacao ? $item->dt_data_fundacao->format('d/m/Y') : '—'" />

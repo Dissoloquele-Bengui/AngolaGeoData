@@ -45,6 +45,65 @@ produção).
 
 ---
 
+## 🐳 Deploy com Docker
+
+A imagem tem tudo o que a aplicação precisa num só contentor: Apache + PHP 8.3, o
+worker da fila (que corre o scraper), o scheduler e o Python 3 com as dependências
+do scraper. O `docker-compose.yml` junta-lhe um MySQL 8.4.
+
+```bash
+cp .env.docker.example .env.docker
+```
+
+Edite `.env.docker`: passwords da base de dados e dos utilizadores iniciais,
+`APP_URL`. Depois gere a chave da aplicação e cole-a em `APP_KEY`:
+
+```bash
+docker compose run --rm --no-deps app php artisan key:generate --show
+```
+
+```bash
+docker compose up -d --build
+```
+
+A aplicação fica em `http://localhost:8080`. Para outra porta: `APP_PORT=9000 docker compose up -d`.
+
+No arranque, o contentor:
+1. espera pela base de dados;
+2. faz cache da configuração, das rotas e das vistas;
+3. corre as migrações;
+4. **só no primeiro arranque** (base de dados sem utilizadores) cria os papéis, os
+   utilizadores iniciais e importa os dados de Angola. Nos arranques seguintes não
+   volta a importar nada, para não sobrepor o que for editado no painel.
+
+| Volume     | Conteúdo                                           |
+|------------|----------------------------------------------------|
+| `mysql`    | Base de dados                                      |
+| `storage`  | `storage/app` (uploads, como fotos de perfil)      |
+
+A base de dados é a fonte de verdade. O ficheiro `database/data/angola_municipios.json`
+que o scraper escreve dentro do contentor volta à versão da imagem quando o
+contentor é recriado. Os dados já importados ficam na base de dados.
+
+Comandos dentro do contentor (como `www-data`, para não criar ficheiros de root):
+
+```bash
+docker compose exec -u www-data app php artisan angola:scrape --importar
+```
+
+```bash
+docker compose logs -f app
+```
+
+**Recolha automática:** defina `SCRAPER_AGENDAMENTO` com uma expressão cron (por
+exemplo `30 3 * * 1`, segundas às 03:30). O scheduler já corre no contentor.
+
+**Atrás de um proxy (Coolify, Traefik, Nginx):** a aplicação confia nos cabeçalhos
+`X-Forwarded-*`; defina `APP_URL` com o endereço público (`https://...`). O
+healthcheck usa `/up`.
+
+---
+
 ## 🖥️ Painel de administração
 
 | Área                          | O que permite                                                        |
@@ -120,7 +179,7 @@ curl http://localhost:8000/api/v1/provincias/11
     "linguas": ["Português", "Kimbundu"],
     "etnias": ["Ambundu"],
     "extensao": "18.826 km²",
-    "densidade_populacional": null,
+    "populacao": 8816297,
     "data_fundacao": "1576-01-25",
     "numero_municipios": 16,
     "governador": {
@@ -247,9 +306,9 @@ expresscode/schema.json             Schema usado para gerar a base com o Express
 - **Qualidade dos dados**: os dados são os publicados pelas fontes oficiais. Alguns
   campos vêm vazios (como alguns governadores ou a área de algumas províncias). Nesses
   casos a API devolve `null`.
-- **`densidade_populacional`**: é o nome que a fonte usa, mas os valores publicados
-  parecem ser a população total da província (Luanda: `8 816 297`), não habitantes
-  por km². O valor é devolvido tal como vem da fonte.
+- **`populacao`**: a fonte publica-a com o nome "Densidade Populacional", mas o valor é
+  a população total da província (Luanda: 8 816 297). A API devolve-a como número
+  inteiro, ou `null` quando a fonte não a publica.
 
 ## 🤝 Contribuir
 

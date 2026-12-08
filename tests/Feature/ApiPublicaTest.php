@@ -48,6 +48,8 @@ class ApiPublicaTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.nome', 'LUANDA')
             ->assertJsonPath('data.numero_municipios', 16)
+            ->assertJsonPath('data.populacao', 8816297)
+            ->assertJsonMissingPath('data.densidade_populacional')
             ->assertJsonPath('data.governador.nome', 'Luís Manuel da Fonseca Nunes')
             ->assertJsonStructure(['data' => ['vice_governadores', 'municipios' => [['id', 'nome']]]]);
     }

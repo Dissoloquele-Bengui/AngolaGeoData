@@ -18,7 +18,7 @@ class ProvinciaResource extends JsonResource
             'linguas'                => self::lista($this->vc_linguas),
             'etnias'                 => self::lista($this->vc_etnias),
             'extensao'               => $this->vc_extensao,
-            'densidade_populacional' => $this->vc_densidade_populacional,
+            'populacao'              => $this->it_populacao,
             'data_fundacao'          => $this->dt_data_fundacao?->format('Y-m-d'),
             'numero_municipios'      => $this->whenCounted('municipios', fn ($n) => $n, $this->it_numero_municipios),
             'governador'             => $this->when(

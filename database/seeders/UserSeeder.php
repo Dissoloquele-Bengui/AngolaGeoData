@@ -14,15 +14,15 @@ class UserSeeder extends Seeder
             // ── Base — presentes em todos os projectos ───────────────────────
             [
                 'role'     => 'super-admin',
-                'vc_name'  => env('SUPER_ADMIN_NAME',     'Super Admin'),
-                'vc_email' => env('SUPER_ADMIN_EMAIL',    'superadmin@app.com'),
-                'password' => env('SUPER_ADMIN_PASSWORD', 'password'),
+                'vc_name'  => config('seed.super_admin.name'),
+                'vc_email' => config('seed.super_admin.email'),
+                'password' => config('seed.super_admin.password'),
             ],
             [
                 'role'     => 'admin',
-                'vc_name'  => env('ADMIN_NAME',     'Administrador'),
-                'vc_email' => env('ADMIN_EMAIL',    'admin@app.com'),
-                'password' => env('ADMIN_PASSWORD', 'password'),
+                'vc_name'  => config('seed.admin.name'),
+                'vc_email' => config('seed.admin.email'),
+                'password' => config('seed.admin.password'),
             ],
         ];
 
