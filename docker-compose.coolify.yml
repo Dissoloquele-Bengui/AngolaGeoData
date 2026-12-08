@@ -41,6 +41,14 @@ services:
       - SUPER_ADMIN_PASSWORD=${SUPER_ADMIN_PASSWORD:?}
       - ADMIN_EMAIL=${ADMIN_EMAIL:?}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD:?}
+      # Email (recuperação de password). Sem SMTP, os emails só vão para o log.
+      - MAIL_MAILER=${MAIL_MAILER:-log}
+      - MAIL_HOST=${MAIL_HOST:-}
+      - MAIL_PORT=${MAIL_PORT:-587}
+      - MAIL_USERNAME=${MAIL_USERNAME:-}
+      - MAIL_PASSWORD=${MAIL_PASSWORD:-}
+      - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS:-no-reply@angolageodata.ao}
+      - MAIL_FROM_NAME=${MAIL_FROM_NAME:-AngolaGeoData}
       # Scraper: tempo máximo e recolha automática (cron; vazio = desligada).
       - SCRAPER_TIMEOUT=${SCRAPER_TIMEOUT:-1800}
       - SCRAPER_AGENDAMENTO=${SCRAPER_AGENDAMENTO:-}

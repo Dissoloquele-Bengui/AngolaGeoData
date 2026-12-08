@@ -2,109 +2,64 @@
 
 namespace Tests\Unit\Policies;
 
-use Tests\TestCase;
-use App\Models\User;
 use App\Models\Role;
+use App\Models\User;
 use App\Policies\RolePolicy;
+use Tests\TestCase;
 
 /**
- * Testes unitários — RolePolicy
- *
- * Cobre cada método da Policy com os roles declarados no JSON.
- * Testa: acesso permitido, acesso negado, acesso owner.
+ * RolePolicy — permissões vindas de role_menu_permissions (PermissionResolver).
+ * A gestão de papéis é só do super-admin: o admin não a tem por omissão.
  */
 class RolePolicyTest extends TestCase
 {
+    use ComPermissoes;
+
     private RolePolicy $policy;
 
     protected function setUp(): void
     {
         parent::setUp();
+        $this->prepararPermissoes();
         $this->policy = new RolePolicy();
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
-
-    private function _userComRole(string $role): User
+    public function test_super_admin_pode_tudo(): void
     {
-        $user = new User();
-        $user->id = rand(1, 9999);
-        // Simula o relacionamento role->vc_name sem BD
-        $user->setRelation('role', (object) ['vc_name' => $role]);
-        return $user;
+        $sa = $this->utilizadorComPapel('super-admin');
+        $papel = Role::first();
+
+        foreach (['viewAny', 'create', 'deleteAny', 'restoreAny', 'forceDeleteAny'] as $accao) {
+            $this->assertTrue($this->policy->{$accao}($sa), $accao);
+        }
+        foreach (['view', 'update', 'delete', 'restore', 'forceDelete'] as $accao) {
+            $this->assertTrue($this->policy->{$accao}($sa, $papel), $accao);
+        }
     }
 
-    private function _modelo(int $userId = 1): Role
+    public function test_admin_nao_gere_papeis(): void
     {
-        $model = new Role();
-        return $model;
+        $admin = $this->utilizadorComPapel('admin');
+
+        $this->assertFalse($this->policy->viewAny($admin));
+        $this->assertFalse($this->policy->create($admin));
+        $this->assertFalse($this->policy->update($admin, Role::first()));
+        $this->assertFalse($this->policy->delete($admin, Role::first()));
     }
 
-    // ── viewAny ───────────────────────────────────────────────────────────────
-
-    /** @test */
-    public function view_any_permitido_para_roles_autorizados(): void
+    public function test_papel_sem_permissoes_nao_tem_acesso(): void
     {
-        $this->assertTrue($this->policy->viewAny($this->_userComRole('super-admin')),
-            "Role 'super-admin' deve poder listar");
+        $this->assertFalse($this->policy->viewAny($this->utilizadorComPapel('leitor')));
     }
 
-    /** @test */
-    public function view_any_negado_para_role_sem_permissao(): void
+    public function test_permissao_concedida_na_matriz_passa_a_valer(): void
     {
-        $user = $this->_userComRole('visitor');
-        $this->assertFalse($this->policy->viewAny($user));
-    }
+        $leitor = $this->utilizadorComPapel('leitor');
+        $this->assertFalse($this->policy->viewAny($leitor));
 
-    // ── create ────────────────────────────────────────────────────────────────
+        $this->conceder('leitor', 'sistema.role.index', 'read');
 
-    /** @test */
-    public function create_permitido_para_roles_autorizados(): void
-    {
-        $this->assertTrue($this->policy->create($this->_userComRole('super-admin')),
-            "Role 'super-admin' deve poder criar");
-    }
-
-
-    // ── update ────────────────────────────────────────────────────────────────
-
-    /** @test */
-    public function update_permitido_para_roles_autorizados(): void
-    {
-        $model = $this->_modelo(999);
-        $this->assertTrue($this->policy->update($this->_userComRole('super-admin'), $model),
-            "Role 'super-admin' deve poder actualizar");
-    }
-
-
-    // ── delete ────────────────────────────────────────────────────────────────
-
-    /** @test */
-    public function delete_permitido_para_roles_autorizados(): void
-    {
-        $model = $this->_modelo(999);
-        $this->assertTrue($this->policy->delete($this->_userComRole('super-admin'), $model),
-            "Role 'super-admin' deve poder eliminar");
-    }
-
-    // ── restore / forceDelete ─────────────────────────────────────────────────
-
-    /** @test */
-    public function restore_permitido_para_super_admin(): void
-    {
-        $model = $this->_modelo();
-        $this->assertTrue($this->policy->restore($this->_userComRole('super-admin'), $model));
-    }
-
-    /** @test */
-    public function role_desconhecido_nao_tem_acesso(): void
-    {
-        $user  = $this->_userComRole('hacker');
-        $model = $this->_modelo();
-
-        $this->assertFalse($this->policy->viewAny($user));
-        $this->assertFalse($this->policy->create($user));
-        $this->assertFalse($this->policy->update($user, $model));
-        $this->assertFalse($this->policy->delete($user, $model));
+        $this->assertTrue($this->policy->viewAny($leitor));
+        $this->assertFalse($this->policy->create($leitor));
     }
 }

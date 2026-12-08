@@ -143,17 +143,14 @@ return [
     |
     */
 
+    /*
+     * Só a recuperação de password. As contas são criadas por um administrador
+     * (o registo público ficava aberto em /register e dava erro 500), e o
+     * perfil e a password alteram-se no painel (system/profile). Os ecrãs do
+     * Jetstream para perfil e 2FA não existem nesta aplicação.
+     */
     'features' => [
-        Features::registration(),
         Features::resetPasswords(),
-        // Features::emailVerification(),
-        Features::updateProfileInformation(),
-        Features::updatePasswords(),
-        Features::twoFactorAuthentication([
-            'confirm' => true,
-            'confirmPassword' => true,
-            // 'window' => 0,
-        ]),
     ],
 
 ];

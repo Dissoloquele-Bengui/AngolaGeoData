@@ -15,7 +15,7 @@
         <h4 class="mb-1">Nova password </h4>
         <p class="mb-6 text-muted">A sua nova password deve ser diferente das anteriores.</p>
 
-        <form action="{{ route('password.store') }}" method="POST" class="mb-6">
+        <form action="{{ route('password.update') }}" method="POST" class="mb-6">
             @csrf
 
             <input type="hidden" name="token" value="{{ $request->route('token') }}" />

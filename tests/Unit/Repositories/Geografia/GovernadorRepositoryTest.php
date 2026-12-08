@@ -138,7 +138,7 @@ class GovernadorRepositoryTest extends TestCase
     private function _makeDtoCreate(): CreateGovernadorDTO
     {
         return CreateGovernadorDTO::fromValidated([
-            'it_id_provincia' => 1,
+            'it_id_provincia' => \App\Models\Provincia::factory()->create()->id,
             'vc_nome' => 'teste',
             'dt_data_nomeacao' => '2024-01-01',
             'vc_imagem' => 'teste',
@@ -148,7 +148,7 @@ class GovernadorRepositoryTest extends TestCase
     private function _makeDtoUpdate(int $id): UpdateGovernadorDTO
     {
         return UpdateGovernadorDTO::fromValidated($id, [
-            'it_id_provincia' => 1,
+            'it_id_provincia' => \App\Models\Provincia::factory()->create()->id,
             'vc_nome' => 'actualizado',
             'dt_data_nomeacao' => '2024-06-01',
             'vc_imagem' => 'actualizado',

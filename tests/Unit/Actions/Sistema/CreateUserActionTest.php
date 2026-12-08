@@ -28,8 +28,10 @@ class CreateUserActionTest extends TestCase
 
         $this->repositoryMock = Mockery::mock(UserRepository::class);
 
+        // Sem ficheiros no DTO, o upload de media não é chamado.
         $this->action = new CreateUserAction(
             $this->repositoryMock,
+            Mockery::mock(\App\Actions\Sistema\User\UploadMediaUserAction::class),
         );
     }
 

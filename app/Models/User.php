@@ -32,13 +32,44 @@ class User extends Authenticatable{
 
     protected $hidden = [
         'vc_password',
+        'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
     ];
 
     protected $casts = [
         'email_verified_at' => 'datetime',
         'vc_password'       => 'hashed',
+        'password'          => 'hashed',
     ];
+
+    /**
+     * A tabela tem dois conjuntos de colunas: as do Laravel/Fortify (name,
+     * email, password), que o login usa, e as do Express Code (vc_name,
+     * vc_email, vc_password), que o CRUD do painel e da API preenche.
+     * Sem esta sincronização, criar um utilizador no painel falhava
+     * (users.name NOT NULL) e, mesmo que gravasse, ele não conseguia entrar.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (User $user) {
+            foreach (['vc_name' => 'name', 'vc_email' => 'email'] as $nosso => $laravel) {
+                if ($user->isDirty($nosso) || ($user->{$laravel} === null && $user->{$nosso} !== null)) {
+                    $user->{$laravel} = $user->{$nosso};
+                } elseif ($user->isDirty($laravel)) {
+                    $user->{$nosso} = $user->{$laravel};   // ex.: perfil do Jetstream
+                }
+            }
+
+            // Já vem em hash (cast 'hashed'); o cast de 'password' não volta a fazer hash.
+            if ($user->isDirty('vc_password') && ($user->getAttributes()['vc_password'] ?? null)) {
+                $user->password = $user->getAttributes()['vc_password'];
+            } elseif ($user->isDirty('password') && ($user->getAttributes()['password'] ?? null)) {
+                $user->vc_password = $user->getAttributes()['password'];
+            }
+        });
+    }
 
     // ────────────────────────────────────────────────────────────
     // RELACIONAMENTOS

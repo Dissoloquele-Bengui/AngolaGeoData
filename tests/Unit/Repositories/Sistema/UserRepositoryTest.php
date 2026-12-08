@@ -142,7 +142,7 @@ class UserRepositoryTest extends TestCase
             'vc_email' => 'teste',
             'vc_password' => 'teste',
             'en_status' => 'active',
-            'it_id_role' => 1,
+            'it_id_role' => \App\Models\Role::factory()->create()->id,
         ]);
     }
 
@@ -153,7 +153,7 @@ class UserRepositoryTest extends TestCase
             'vc_email' => 'actualizado',
             'vc_password' => 'actualizado',
             'en_status' => 'active',
-            'it_id_role' => 1,
+            'it_id_role' => \App\Models\Role::factory()->create()->id,
         ]);
     }
 }

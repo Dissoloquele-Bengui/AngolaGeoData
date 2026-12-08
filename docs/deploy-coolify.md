@@ -41,6 +41,7 @@ Em **Environment Variables** aparecem:
 | `SERVICE_URL_APP`, `SERVICE_REALBASE64_APPKEY`, `SERVICE_USER_MYSQL`, `SERVICE_PASSWORD_MYSQL`, `SERVICE_PASSWORD_MYSQLROOT` | Geradas pelo Coolify. **Não as altere depois do primeiro deploy**: a `APP_KEY` cifra sessões e dados, e as passwords da BD ficam gravadas no volume do MySQL |
 | `SCRAPER_AGENDAMENTO` | Opcional. Expressão cron para a recolha automática, por exemplo `30 3 * * 1` (segundas às 03:30). Vazia = desligada |
 | `SCRAPER_TIMEOUT` | Opcional. Segundos por execução do scraper (por omissão 1800) |
+| `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Opcionais. Servidor SMTP para os emails de recuperação de password (`MAIL_MAILER=smtp`). Sem isto, os emails só ficam no log e a recuperação de password não chega aos utilizadores |
 | `APP_NAME`, `LOG_LEVEL` | Opcionais |
 
 O deploy fica bloqueado enquanto as obrigatórias estiverem vazias.
