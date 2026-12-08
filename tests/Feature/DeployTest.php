@@ -49,4 +49,26 @@ class DeployTest extends TestCase
         $this->assertTrue(Hash::check('Segredo-Admin', User::where('email', 'admin@exemplo.ao')->firstOrFail()->password));
         $this->assertFalse(User::where('email', 'superadmin@app.com')->exists());
     }
+
+    public function test_atras_do_proxy_https_os_urls_gerados_sao_https(): void
+    {
+        // O Coolify (Traefik) termina o HTTPS e fala HTTP com o contentor,
+        // indicando o original em X-Forwarded-Proto/Host.
+        // Página do painel sem sessão: redirecciona para o login.
+        $resposta = $this->get('/system/dashboard', [
+            'X-Forwarded-Proto' => 'https',
+            'X-Forwarded-Host'  => 'geo.exemplo.ao',
+            'X-Forwarded-Port'  => '443',
+        ]);
+
+        $resposta->assertRedirect('https://geo.exemplo.ao/login');
+    }
+
+    public function test_app_url_https_forca_urls_https(): void
+    {
+        config(['app.url' => 'https://geo.exemplo.ao']);
+        $this->app->make(\App\Providers\AppServiceProvider::class, ['app' => $this->app])->boot();
+
+        $this->assertStringStartsWith('https://', url('/api/v1/provincias'));
+    }
 }

@@ -1,0 +1,76 @@
+# AngolaGeoData no Coolify (build pack "Docker Compose").
+# Guia completo: docs/deploy-coolify.md
+#
+# O Coolify gera sozinho o domínio, a APP_KEY e as passwords da base de dados
+# (variáveis SERVICE_*). Só é preciso preencher, no separador
+# Environment Variables, as marcadas como obrigatórias: credenciais dos
+# utilizadores iniciais.
+#
+# Sem "ports:": o tráfego entra pelo proxy do Coolify (Traefik), que termina o
+# HTTPS e encaminha para a porta 80 do contentor.
+
+services:
+  app:
+    build: .
+    environment:
+      # Domínio gerado pelo Coolify; encaminha para a porta 80 do contentor.
+      - SERVICE_URL_APP_80
+      - APP_URL=${SERVICE_URL_APP}
+      - APP_NAME=${APP_NAME:-Angola Geo Data}
+      - APP_ENV=production
+      - APP_DEBUG=false
+      # 32 bytes aleatórios em base64: o formato da chave do Laravel.
+      - APP_KEY=base64:${SERVICE_REALBASE64_APPKEY}
+      - APP_TIMEZONE=Africa/Luanda
+      - APP_LOCALE=pt_PT
+      - APP_FALLBACK_LOCALE=pt_PT
+      - LOG_CHANNEL=stderr
+      - LOG_LEVEL=${LOG_LEVEL:-warning}
+      - DB_CONNECTION=mysql
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_DATABASE=angolageodata
+      - DB_USERNAME=${SERVICE_USER_MYSQL}
+      - DB_PASSWORD=${SERVICE_PASSWORD_MYSQL}
+      - SESSION_DRIVER=database
+      - SESSION_SECURE_COOKIE=true
+      - CACHE_STORE=database
+      - QUEUE_CONNECTION=database
+      # Utilizadores criados no primeiro arranque — obrigatórios.
+      - SUPER_ADMIN_EMAIL=${SUPER_ADMIN_EMAIL:?}
+      - SUPER_ADMIN_PASSWORD=${SUPER_ADMIN_PASSWORD:?}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:?}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:?}
+      # Scraper: tempo máximo e recolha automática (cron; vazio = desligada).
+      - SCRAPER_TIMEOUT=${SCRAPER_TIMEOUT:-1800}
+      - SCRAPER_AGENDAMENTO=${SCRAPER_AGENDAMENTO:-}
+    volumes:
+      - storage:/var/www/html/storage/app
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/up') === false ? 1 : 0);"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+
+  db:
+    image: mysql:8.4
+    environment:
+      - MYSQL_DATABASE=angolageodata
+      - MYSQL_USER=${SERVICE_USER_MYSQL}
+      - MYSQL_PASSWORD=${SERVICE_PASSWORD_MYSQL}
+      - MYSQL_ROOT_PASSWORD=${SERVICE_PASSWORD_MYSQLROOT}
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  storage:
+  mysql:

@@ -26,7 +26,7 @@
 
     {{-- Logo --}}
     <div class="app-brand demo">
-        <a href="{{ route('site.home') }}" class="app-brand-link">
+        <a href="{{ route('system.dashboard.index') }}" class="app-brand-link">
             <span class="app-brand-logo demo">
                 <span class="text-primary">
                     {{-- Logo SVG do Sneat — substituir pelo logo do projecto --}}

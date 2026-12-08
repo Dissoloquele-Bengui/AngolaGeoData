@@ -112,6 +112,10 @@ class ScraperService
         Artisan::call('db:seed', ['--class' => AngolaGeoDataSeeder::class, '--force' => true]);
         $saida = trim(Artisan::output());
 
+        // O site mostra estatísticas e exemplos da API em cache.
+        \Illuminate\Support\Facades\Cache::forget(\App\Http\Controllers\Site\SiteController::CACHE_EXEMPLOS);
+        \Illuminate\Support\Facades\Cache::forget('site.estatisticas.v1');
+
         if ($eco) {
             $eco("\n{$saida}\n");
         }

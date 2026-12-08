@@ -19,6 +19,9 @@
         "vite": "^6.0"
     },
     "dependencies": {
+        "@fontsource/inter": "^5.3.1",
+        "@fontsource/jetbrains-mono": "^5.3.1",
+        "@fontsource/space-grotesk": "^5.3.1",
         "datatables.net-buttons": "^3.2.2",
         "datatables.net-buttons-dt": "^3.2.2",
         "toastr": "^2.1.4"

@@ -98,9 +98,26 @@ docker compose logs -f app
 **Recolha automática:** defina `SCRAPER_AGENDAMENTO` com uma expressão cron (por
 exemplo `30 3 * * 1`, segundas às 03:30). O scheduler já corre no contentor.
 
+**Coolify:** há um compose próprio, `docker-compose.coolify.yml`, que gera a `APP_KEY` e as passwords da base de dados. Passo a passo em [`docs/deploy-coolify.md`](docs/deploy-coolify.md).
+
 **Atrás de um proxy (Coolify, Traefik, Nginx):** a aplicação confia nos cabeçalhos
 `X-Forwarded-*`; defina `APP_URL` com o endereço público (`https://...`). O
 healthcheck usa `/up`.
+
+---
+
+## 🌐 Site público
+
+A raiz da aplicação (`/`) é o site do projecto, com a identidade visual AngolaGeoData
+(paleta escura e clara, Space Grotesk, Inter e JetBrains Mono):
+
+- **`/`**: apresentação do projecto, números da base de dados e um exemplo real da API;
+- **`/docs`**: documentação da API com todos os endpoints, parâmetros, exemplos de
+  resposta reais e um botão "Experimentar" que chama a API a partir do browser.
+
+O catálogo de endpoints da documentação está em `app/Support/DocumentacaoApi.php`; um
+teste garante que cada rota pública da API está documentada. As fontes são servidas
+pela própria aplicação (sem pedidos ao Google Fonts).
 
 ---
 
@@ -275,7 +292,7 @@ continuam disponíveis para quem quiser usar os dados sem a API.
 ## 🧪 Testes
 
 ```bash
-php artisan test tests/Feature/ApiPublicaTest.php tests/Feature/PainelAdminTest.php
+php artisan test tests/Feature/ApiPublicaTest.php tests/Feature/PainelAdminTest.php tests/Feature/DeployTest.php tests/Feature/SiteTest.php
 python3 -m unittest discover -s scraper      # junção dos dados do scraper
 ```
 
@@ -284,6 +301,9 @@ python3 -m unittest discover -s scraper      # junção dos dados do scraper
 ## 🗂️ Estrutura
 
 ```
+app/Http/Controllers/Site/          Site público (início e documentação)
+resources/views/site/, resources/css/site.css, resources/js/site.js
+app/Support/DocumentacaoApi.php     Catálogo de endpoints usado pela documentação
 app/Http/Controllers/Api/Publico/   API pública (escrita à mão)
 app/Http/Resources/Publico/         Formato JSON da API pública
 routes/api/v1/publico.php           Rotas públicas
